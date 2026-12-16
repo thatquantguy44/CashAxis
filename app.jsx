@@ -1,3 +1,6 @@
+import Scenarios from "./Scenarios.jsx";
+import Diagnostics from "./Diagnostics.jsx";
+import { runId } from "./scenarios.mjs";
 import Research from "./Research.jsx";
 import MandatePanel from "./MandatePanel.jsx";
 import TradePanel from "./TradePanel.jsx";
@@ -226,7 +229,9 @@ function Panel({ c, set, keys }) {
         className="reset"
         onClick={() =>
           set({
+            ...c,
             ...initial,
+            factors: initial.factors.filter((f) => keys.includes(f.key)),
             date: c.date,
             rules: c.rules,
             rebalance: c.rebalance,
@@ -579,6 +584,7 @@ function Results({ r, data, tab }) {
   );
 }
 function report(r, data, source, kind) {
+  const identity = runId(data, r.config);
   const base = "CashAxis-" + r.config.date + "-" + r.config.mode;
   if (kind === "JSON")
     return save(
@@ -586,6 +592,7 @@ function report(r, data, source, kind) {
       JSON.stringify(
         {
           ...r,
+          runId: identity,
           source,
           observations: data.versioned
             ? data.observations
@@ -610,6 +617,7 @@ function report(r, data, source, kind) {
       base + ".csv",
       csv(
         r.rows.map((t) => ({
+          run_id: identity,
           date: r.config.date,
           fund: t.fund,
           target_fraction: t.weight,
@@ -654,6 +662,8 @@ function report(r, data, source, kind) {
       base +
       "</title><style>body{margin:4%;font:14px Arial;color:#182635}table{width:100%;border-collapse:collapse}td,th{padding:6px;border-bottom:1px solid #ccc;text-align:right}td:first-child,th:first-child{text-align:left}th{background:#eee}h2{border-left:5px solid orange;padding-left:10px}tr{break-inside:avoid}</style><h1>CashAxis / Allocation decision</h1>" +
       esc(source) +
+      " · " +
+      identity +
       " · " +
       c.date +
       " · HiGHS " +
@@ -719,6 +729,28 @@ function report(r, data, source, kind) {
           f.weight,
         ]),
       ) +
+      (r.mandates.eligibility
+        ? table(
+            "Eligibility",
+            ["Policy", "Funds"],
+            [
+              ["Permitted", r.mandates.eligibility.allowed.join(", ")],
+              ["Excluded", r.mandates.eligibility.excluded.join(", ")],
+            ],
+          )
+        : "") +
+      (r.mandates.groups?.length
+        ? table(
+            "Group exposures",
+            ["Name", "Type", "Resolved members", "Target %"],
+            r.mandates.groups.map((g) => [
+              g.name,
+              g.kind,
+              g.funds.join(", "),
+              fixed(g.exposure, 6),
+            ]),
+          )
+        : "") +
       (r.mandates.details.length
         ? table(
             "Mandates",
@@ -782,6 +814,17 @@ function report(r, data, source, kind) {
             ]),
           )
         : "") +
+      (r.rebalance?.settlements?.length
+        ? table(
+            "Settlement funding · USD",
+            ["Day", "Flow", "Sales", "Purchases", "Balance"],
+            r.rebalance.settlements.map((d) =>
+              [d.day, d.flowUsd, d.salesUsd, d.buysUsd, d.balanceUsd].map(
+                (v, i) => (i ? fixed(v, 2) : v),
+              ),
+            ),
+          )
+        : "") +
       "<p>Weights are relative. Equal weight is an unconstrained reference. Snapshot measures are weighted averages. Fund liquidity does not guarantee redemption availability.</p>",
     "text/html",
   );
@@ -802,6 +845,17 @@ function App({ h }) {
       return { error: e.message };
     }
   }, [data, c]);
+  function restore(rows, config, name) {
+    // Reconstruct from released inputs. Never trust a stored result.
+    const next = prepare(rows);
+    solve(h, next, config);
+    D(next);
+    C(config);
+    S(name);
+    E("");
+    B(false);
+    T(0);
+  }
   function load(rows, name) {
     const d = prepare(rows);
     D(d);
@@ -925,7 +979,7 @@ function App({ h }) {
           current membership against expected holdings.
         </div>
       )}
-      <main className={tab === 4 ? "trade-layout" : ""}>
+      <main className={[4, 7].includes(tab) ? "trade-layout" : ""}>
         <article>
           <div className="tabs">
             {[
@@ -936,6 +990,7 @@ function App({ h }) {
               "Trading",
               "Frontier",
               "Sensitivity",
+              "Scenarios",
             ].map((t, i) => (
               <button
                 key={t}
@@ -953,6 +1008,11 @@ function App({ h }) {
           {!r && (
             <section className="error" role="alert">
               {error}
+              {tab !== 2 && data.at.has(c.date) && (
+                <button className="diagnose-link" onClick={() => T(2)}>
+                  Inspect limits
+                </button>
+              )}
             </section>
           )}
           {r && (c.rules?.length || r.rebalance) ? (
@@ -972,7 +1032,12 @@ function App({ h }) {
               )}
             </section>
           ) : null}
-          {!data.at.has(c.date) ? null : tab >= 5 ? (
+          {tab === 7 ? (
+            <Scenarios
+              {...{ h, archive, data, c, r, source, restore }}
+              set={C}
+            />
+          ) : !data.at.has(c.date) ? null : tab >= 5 ? (
             r && (
               <Research key={tab} {...{ h, data, r, tab, save, csv, source }} />
             )
@@ -983,10 +1048,14 @@ function App({ h }) {
           ) : r ? (
             <Results key={source} {...{ r, data, tab }} />
           ) : null}
+          {tab === 2 && data.at.has(c.date) && (
+            <Diagnostics {...{ h, data, c, r, error }} />
+          )}
         </article>
         <Panel c={c} set={C} keys={data.keys} />
       </main>
       <footer>
+        {r && <span className="run-label">{runId(data, c)} · </span>}
         HiGHS · Auto-solve on edit · {source} · Snapshot limits apply in all
         modes · Research only
       </footer>

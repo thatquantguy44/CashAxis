@@ -1,0 +1,28 @@
+.limit-review {
+  margin: 12px 0;
+  border: 1px solid var(--line);
+}
+.limit-review p,
+.limit-review .actions,
+.limit-review details {
+  padding: 8px 12px;
+  margin: 0;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.limit-review .actions {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.limit-review .scroll {
+  max-width: 100%;
+}
+.limit-review summary {
+  color: var(--gold);
+  cursor: pointer;
+}
+.limit-review details p {
+  padding-left: 0;
+}

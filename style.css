@@ -502,3 +502,5 @@ main.trade-layout {
 .research > button {
   margin: 10px;
 }
+.run-label { font-family:monospace;color:var(--gold) }
+.diagnose-link { margin-left:12px;color:var(--gold) }

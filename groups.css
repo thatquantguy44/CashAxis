@@ -1,0 +1,52 @@
+.group-editor h3,
+.group-policy,
+.group-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  align-items: center;
+}
+.group-editor h4 {
+  margin: 12px;
+  color: #dfe6ed;
+}
+.group-grid,
+.group-policy,
+.group-row {
+  margin: 10px 12px;
+}
+.group-row {
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.group-row b {
+  margin-left: auto;
+}
+.group-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(190px, 100%), 1fr));
+  gap: 6px;
+  max-height: 210px;
+  overflow: auto;
+}
+.group-grid label,
+.group-policy label {
+  justify-content: start;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.group-editor input[type="checkbox"] {
+  width: 15px;
+  flex-shrink: 0;
+  accent-color: var(--gold);
+}
+.group-grid label {
+  padding: 6px;
+  background: #191c20;
+  border-radius: 3px;
+}
+.group-grid label:has(:checked) {
+  color: var(--gold);
+  background: #332612;
+}

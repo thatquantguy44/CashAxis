@@ -110,3 +110,46 @@
 .trade .pro-rata span {
   color: var(--gold);
 }
+
+.trade .raise .trade-fields {
+  grid-template-columns: repeat(auto-fit, minmax(min(160px, 100%), 1fr));
+}
+.trade .raise-kpi {
+  display: grid;
+  gap: 5px;
+  color: var(--muted);
+}
+.trade .raise-kpi b {
+  font: 600 14px monospace;
+  color: #e3e8ed;
+  overflow-wrap: anywhere;
+}
+.trade .sources {
+  padding-bottom: 14px;
+  gap: 12px;
+}
+.trade .sources label,
+.trade .raise small {
+  overflow-wrap: anywhere;
+}
+.trade .raise-button {
+  background: var(--gold);
+  color: #130f08;
+  font-weight: bold;
+}
+.trade .fund-terms summary {
+  cursor: pointer;
+  padding: 12px;
+  color: var(--gold);
+}
+.trade .fund-terms td input[type="checkbox"] {
+  min-width: auto;
+}
+.trade .fund-terms td input[type="number"] {
+  min-width: 88px;
+  max-width: 126px;
+}
+.trade .exact-raise {
+  color: var(--gold);
+  margin-top: 10px;
+}

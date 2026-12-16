@@ -31,5 +31,8 @@ CashAxis is an institutional support platform. The confirmed audiences are cash 
 - [0005 · Historical features and point-in-time data](specs/0005-historical-features/spec.md) · [Handoff](specs/0005-historical-features/handoff.md)
 - [0006 · Multi-objective optimization and efficient frontier](specs/0006-efficient-frontier/spec.md) · [Handoff](specs/0006-efficient-frontier/handoff.md)
 - [0007 · Sensitivity, shadow prices and explainability](specs/0007-sensitivity/spec.md) · [Handoff](specs/0007-sensitivity/handoff.md)
+- [0009 · Portfolio and scenario management](specs/0009-portfolio-scenarios/spec.md) · [Handoff](specs/0009-portfolio-scenarios/handoff.md)
+- [0010 · Advanced mandates and constraint diagnostics](specs/0010-advanced-constraints/spec.md) · [Handoff](specs/0010-advanced-constraints/handoff.md)
+- [0012 · Trading and cash raising](specs/0012-advanced-trading/spec.md) · [Handoff](specs/0012-advanced-trading/handoff.md)
 
-Source fingerprint `f3e13452841227fd` · See [commit history](https://github.com/thatquantguy44/CashAxis/commits/main/HANDOFF.md) for changes.
+Source fingerprint `d9961eb1ef294b65` · See [commit history](https://github.com/thatquantguy44/CashAxis/commits/main/HANDOFF.md) for changes.
