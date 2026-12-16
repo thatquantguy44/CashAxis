@@ -8,7 +8,7 @@
   },
   "scripts": {
     "build": "node build.mjs",
-    "test": "npm run spec:check && npm run handoff:check && node --test test.mjs mandates.test.mjs turnover.test.mjs combined.test.mjs scripts/specs.test.mjs scripts/handoff.test.mjs",
+    "test": "npm run spec:check && npm run handoff:check && node --test scripts/publications.test.mjs scripts/validation-cases.test.mjs research.test.mjs test.mjs mandates.test.mjs turnover.test.mjs combined.test.mjs scripts/specs.test.mjs scripts/handoff.test.mjs",
     "verify:pins": "node verify-pins.mjs",
     "spec:new": "node scripts/specs.mjs new",
     "spec:check": "node scripts/specs.mjs check",

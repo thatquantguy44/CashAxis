@@ -6,7 +6,7 @@ const cwd = fileURLToPath(new URL("../", import.meta.url));
 const python =
   process.env.PYTHON || (process.platform === "win32" ? "python" : "python3");
 const checks = ["qa_ui", "qa_exports", "qa_offline"];
-if (process.argv.includes("--portfolio")) checks.push("qa_trading");
+if (process.argv.includes("--portfolio")) checks.push("qa_trading", "qa_research");
 function run(name) {
   return new Promise((resolve) => {
     const proc = spawn(python, ["-B", "scripts/" + name + ".py"], {

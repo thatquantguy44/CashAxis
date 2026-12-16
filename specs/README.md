@@ -40,3 +40,12 @@ Run `npm run hooks:install` once per clone to set the local Git hooks path to .g
 For a full update or a hosted commit, run `npm run handoff:sync`, review and stage the source changes and HANDOFF.md, then run `npm run handoff:check`. Sync replaces the entire master using the working tree. For partial commits leave the master alone and stage only the intended source changes. The hook builds from Git's index. The working-tree check can still report drift when a second change remains unstaged.
 
 Pull requests and main pushes run a read-only freshness check. Resolve failures locally by updating the source records and regenerating. CI does not push changes or set branch protection.
+
+## Publication impact
+
+Every new spec and change to application code, data fixtures, dependency manifests or the offline build needs an assessment. Add a fresh line to the applicable handoff under Recovery and decisions. For example, use one of these forms with the actual publication names and reasoning.
+
+- `Publication impact — White Paper, Business Guide, User Guide, Validation Report — Recheck the new turnover formula against the gross-trade example and update its screenshots.`
+- `Publication impact — None — The internal refactor preserves the public interface and numerical results in the reference suite.`
+
+Write the line without a list marker. The installed handoff hook reads staged changes. The PR check compares the merge result with its first parent. Hosted editors can run `node scripts/handoff.mjs impact origin/main` on committed changes. This checks the presence of an assessment. Reviewers check its accuracy and the corresponding edits to the documents, claim ledger, validation evidence, version metadata, screenshots and PDF editions. Refresh the canonical handoff. Hold release on unresolved material discrepancies.

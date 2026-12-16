@@ -21,3 +21,5 @@
 ## Definition of done
 
 {{State what must pass, who decides and how exceptions are recorded.}}
+
+{{Identify affected publication sections and require refreshed evidence, PDFs and reviewer sign-off or document the no-impact rationale.}}

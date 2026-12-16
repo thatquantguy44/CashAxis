@@ -1,0 +1,194 @@
+{
+  "revision": "f604978a8e4e7f20f9c85b1d5af76f0ea330c1ea",
+  "sha256": "a108f0632e621c8e174165c12324da00bc0a6b4772aa0dbc5d3c19aaf2d7ce97",
+  "chromium": "158.0.8127.0",
+  "source": "Synthetic",
+  "config": {
+    "mode": "LP",
+    "amount": 100000000,
+    "cap": 30,
+    "daily": 40,
+    "weekly": 55,
+    "wam": 45,
+    "count": 4,
+    "floor": 10,
+    "penalty": 2,
+    "factors": [
+      {
+        "key": "yield",
+        "weight": 55,
+        "dir": 1,
+        "z": true,
+        "op": "Snapshot",
+        "window": 20
+      },
+      {
+        "key": "daily",
+        "weight": 30,
+        "dir": 1,
+        "z": true,
+        "op": "Snapshot",
+        "window": 20
+      },
+      {
+        "key": "expense",
+        "weight": 15,
+        "dir": -1,
+        "z": true,
+        "op": "Snapshot",
+        "window": 20
+      }
+    ],
+    "date": "2026-12-15"
+  },
+  "objective": 0.43848101816273,
+  "metrics": {
+    "yield": {
+      "target": 4.1558,
+      "equal": 4.0400833333333335
+    },
+    "daily": {
+      "target": 43.376000000000005,
+      "equal": 45.89833333333334
+    },
+    "weekly": {
+      "target": 65.946,
+      "equal": 66.77583333333332
+    },
+    "expense": {
+      "target": 0.10900000000000001,
+      "equal": 0.11916666666666668
+    },
+    "wam": {
+      "target": 39.1,
+      "equal": 32.333333333333336
+    },
+    "wal": {
+      "target": 73.7,
+      "equal": 65.25
+    },
+    "aum": {
+      "target": 56.10000000000001,
+      "equal": 48.416666666666664
+    },
+    "flow": {
+      "target": 1.077,
+      "equal": -0.09166666666666663
+    }
+  },
+  "positions": [
+    {
+      "fund": "Linden Prime",
+      "weight": 0.3
+    },
+    {
+      "fund": "Delta Federal",
+      "weight": 0.3
+    },
+    {
+      "fund": "Falcon Prime",
+      "weight": 0.3
+    },
+    {
+      "fund": "Kestrel Government",
+      "weight": 0.10000000000000009
+    }
+  ],
+  "grid": {
+    "axis": "daily",
+    "from": 40,
+    "to": 65,
+    "steps": 11,
+    "net": false,
+    "bps": 5,
+    "id": "daily",
+    "bump": 1
+  },
+  "points": [
+    {
+      "limit": 40,
+      "x": 40,
+      "yield": 4.181337582529203,
+      "efficient": true
+    },
+    {
+      "limit": 42.5,
+      "x": 42.5,
+      "yield": 4.1639552795031065,
+      "efficient": true,
+      "marginal": 0.695292121043849
+    },
+    {
+      "limit": 45,
+      "x": 45,
+      "yield": 4.1435615694165,
+      "efficient": true,
+      "marginal": 0.8157484034642692
+    },
+    {
+      "limit": 47.5,
+      "x": 47.5,
+      "yield": 4.122609090909092,
+      "efficient": true,
+      "marginal": 0.8380991402963289
+    },
+    {
+      "limit": 50,
+      "x": 49.99999999999999,
+      "yield": 4.0989818181818185,
+      "efficient": true,
+      "marginal": 0.9450909090909247
+    },
+    {
+      "limit": 52.5,
+      "x": 52.5,
+      "yield": 4.070594951923077,
+      "efficient": true,
+      "marginal": 1.1354746503496538
+    },
+    {
+      "limit": 55,
+      "x": 54.99999999999999,
+      "yield": 4.038713196125908,
+      "efficient": true,
+      "marginal": 1.2752702318867684
+    },
+    {
+      "limit": 57.5,
+      "x": 57.5,
+      "yield": 3.9865989298454227,
+      "efficient": true,
+      "marginal": 2.0845706512194027
+    },
+    {
+      "limit": 60,
+      "x": 60,
+      "yield": 3.911755741127349,
+      "efficient": true,
+      "marginal": 2.993727548722944
+    },
+    {
+      "limit": 62.5,
+      "error": "Infeasible \u2022 check liquidity, WAM and holding limits."
+    },
+    {
+      "limit": 65,
+      "error": "Infeasible \u2022 check liquidity, WAM and holding limits."
+    }
+  ],
+  "check": {
+    "key": "daily",
+    "op": ">=",
+    "limit": 40,
+    "actual": 43.376000000000005,
+    "slack": 3.3760000000000048,
+    "id": "daily",
+    "shadow": 0,
+    "bump": 1,
+    "newLimit": 41,
+    "predicted": 0,
+    "delta": 0,
+    "slope": 0,
+    "yieldBps": 0
+  }
+}

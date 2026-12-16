@@ -1,0 +1,5 @@
+asset,fixture,highlight,steps,browser,viewport,commit,sha256
+01-attribution.png,gap.csv then panel.csv,Attribution table,U02,Chromium 158.0.8127.0,1440x1050,f604978a8e4e7f20f9c85b1d5af76f0ea330c1ea,c494aeeb9be4473f67b6ada67425e40f1af0882862bfb6794de97369647bc726
+02-trading.png,holdings.csv,Cost summary,U04,Chromium 158.0.8127.0,1440x1050,f604978a8e4e7f20f9c85b1d5af76f0ea330c1ea,95b057eb5d89cbc75e42bf305d8036a08a25b587a8be896da3f90f5eca443dd7
+03-frontier.png,Synthetic,Yield frontier,U05,Chromium 158.0.8127.0,1440x1050,f604978a8e4e7f20f9c85b1d5af76f0ea330c1ea,d85ce64e1029451e578656826232a8c64cf75aad8e65a6edc4e7c650621b792d
+04-sensitivity.png,Synthetic,Re-solve controls,U06,Chromium 158.0.8127.0,1440x1050,f604978a8e4e7f20f9c85b1d5af76f0ea330c1ea,20c4e03a57c3dc2108a49a1241f6650ce6228b70319cf066e9e5f678c954dafa

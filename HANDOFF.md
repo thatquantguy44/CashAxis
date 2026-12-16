@@ -4,11 +4,11 @@ Generated from [spec records](specs/README.md). Edit the source tasks and handof
 
 ## Next action
 
-No open tasks.
+**P1** [0008/T05](specs/0008-model-documentation/tasks.md) · Release reviewers complete the unaided operator walkthrough and record model, validation and portfolio owner decisions on the four drafts. AC05
 
 ## Open priorities
 
-None.
+- **P1** [0008/T05](specs/0008-model-documentation/tasks.md) · Release reviewers complete the unaided operator walkthrough and record model, validation and portfolio owner decisions on the four drafts. AC05
 
 ## Blocked
 
@@ -16,7 +16,11 @@ None.
 
 ## Active handoffs
 
-None.
+### [0008 · White Paper, Business Guide, How-To User Guide and Model Validation and Governance Report](specs/0008-model-documentation/spec.md)
+
+CashAxis is an institutional support platform. The confirmed audiences are cash managers, platform teams, and validators. The White Paper requires graduate-level mathematical rigor, the Business Guide focuses on business interpretation, and the User Guide gives step-by-step instructions. The first White Paper defers historical empirical research and backtesting. Four [review editions](docs/model/README.md) are ready. T05 remains open for an unaided operator walkthrough and accountable owner review before release.
+
+[Handoff](specs/0008-model-documentation/handoff.md) · [Tasks](specs/0008-model-documentation/tasks.md) · [Roadmap](specs/0008-model-documentation/roadmap.md)
 
 ## Completed packages
 
@@ -24,5 +28,8 @@ None.
 - [0002 · Canonical handoff](specs/0002-canonical-handoff/spec.md) · [Handoff](specs/0002-canonical-handoff/handoff.md)
 - [0003 · Constraint engine and portfolio mandates](specs/0003-constraint-engine/spec.md) · [Handoff](specs/0003-constraint-engine/handoff.md)
 - [0004 · Holdings, turnover and transaction costs](specs/0004-portfolio-turnover/spec.md) · [Handoff](specs/0004-portfolio-turnover/handoff.md)
+- [0005 · Historical features and point-in-time data](specs/0005-historical-features/spec.md) · [Handoff](specs/0005-historical-features/handoff.md)
+- [0006 · Multi-objective optimization and efficient frontier](specs/0006-efficient-frontier/spec.md) · [Handoff](specs/0006-efficient-frontier/handoff.md)
+- [0007 · Sensitivity, shadow prices and explainability](specs/0007-sensitivity/spec.md) · [Handoff](specs/0007-sensitivity/handoff.md)
 
-Source fingerprint `754ea29b25e1ff8e` · See [commit history](https://github.com/thatquantguy44/CashAxis/commits/main/HANDOFF.md) for changes.
+Source fingerprint `f3e13452841227fd` · See [commit history](https://github.com/thatquantguy44/CashAxis/commits/main/HANDOFF.md) for changes.

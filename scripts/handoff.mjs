@@ -158,7 +158,59 @@ function install() {
   git("config", "--local", "core.hooksPath", ".githooks");
   console.log("Installed CashAxis hooks for this clone.");
 }
+// Assess the index locally and the proposed merge tree in pull requests.
+function impact(base) {
+  const range = base ? [base, "HEAD"] : ["--cached"];
+  if (!base && !git("rev-list", "--all", "--max-count=1").trim()) return;
+  const diff = (...args) =>
+    git("diff", "--no-renames", "--no-ext-diff", ...range, ...args);
+  const files = diff("--name-only", "-z").split("\0").filter(Boolean);
+  const records = diff("--diff-filter=AM", "--name-only", "-z")
+    .split("\0")
+    .filter((f) => /^specs\/\d{4}-[^/]+\/handoff\.md$/.test(f));
+  const hasReview = (path) => {
+    const post = git("show", (base ? "HEAD:" : ":") + path);
+    const decisions =
+      normalize(post)
+        .split("\n## Recovery and decisions\n")[1]
+        ?.split("\n## ")[0]
+        .split("\n") ?? [];
+    return diff("--unified=0", "--", path)
+      .split("\n")
+      .some(
+        (line) =>
+          /^\+Publication impact — (?:None|(?:White Paper|Business Guide|User Guide|Validation Report)(?:, (?:White Paper|Business Guide|User Guide|Validation Report))*) — \S.*\S\s*$/.test(
+            line,
+          ) &&
+          decisions.includes(line.slice(1).trimEnd()) &&
+          !/\{\{|\b(TODO|TBD|FIXME)\b/.test(line),
+      );
+  };
+  for (const file of diff("--diff-filter=A", "--name-only", "-z").split("\0")) {
+    if (
+      /^specs\/\d{4}-[^/]+\/spec\.md$/.test(file) &&
+      !hasReview(file.replace(/spec\.md$/, "handoff.md"))
+    )
+      throw Error(
+        "Publication impact missing for " + file + ". See specs/README.md.",
+      );
+  }
+  const runtime = files.some(
+    (f) =>
+      /^(?:specs|docs)\/.*\.(?:csv|json|png)$/.test(f) ||
+      /^scripts\/(?:qa_|validation-cases)/.test(f) ||
+      (!/^(specs|docs|scripts)\//.test(f) &&
+        /(?:\.(?:[cm]?[jt]sx?|css|html|wasm|csv)$|^package(?:-lock)?\.json$)/.test(
+          f,
+        )),
+  );
+  if (runtime && !records.some(hasReview))
+    throw Error(
+      "Publication impact required in a spec handoff. See specs/README.md.",
+    );
+}
 function staged() {
+  impact();
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "cashaxis-index-"));
   try {
     // Read only regular Markdown blobs from the index. Never copy working-tree edits.
@@ -213,6 +265,7 @@ function staged() {
 try {
   const cmd = process.argv[2];
   if (cmd === "install") install();
+  else if (cmd === "impact" && process.argv[3]) impact(process.argv[3]);
   else if (cmd === "staged") staged();
   else if (cmd === "sync" || cmd === "check") {
     const expected = render("specs");

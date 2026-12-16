@@ -35,3 +35,7 @@ For every new CashAxis spec, follow [the specification standard](specs/README.md
 - [handoff.md](specs/_template/handoff.md) records the tested revision, next action, limitations and recovery.
 
 Keep all required sections, link R/AC/T/M identifiers and update the same package as work advances. Run `npm run spec:check` and `npm test` before delivery. When using the pinned design workflow, incorporate its conclusions into this package. Supplemental review artifacts may live under the spec's evidence directory.
+
+## Documentation is part of delivery
+
+Assess the four [publications](docs/model/README.md) during design, implementation, review and release. Record the [publication impact](specs/README.md#publication-impact) in the affected handoff. Include the affected Markdown, claim evidence, refreshed screenshots and rebuilt PDFs with behavior changes. Explain any no-impact determination. Preserve each publication's model version, source commit, HTML checksum and validation date. Reproduce the relevant synthetic cases and have a fresh reader check changed claims. Record outstanding discrepancies in the canonical queue before release.
