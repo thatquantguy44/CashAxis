@@ -1,10 +1,10 @@
 # CashAxis How-To User Guide
 
-**Review edition 01 · CashAxis model 0005–0007 · Technical validation 2026-12-16**
+**Review edition 02 · CashAxis model 0009, 0010 and 0012 · Technical validation 2026-12-16**
 
-Model revision [f604978a8e4e7f20f9c85b1d5af76f0ea330c1ea](https://github.com/thatquantguy44/CashAxis/tree/f604978a8e4e7f20f9c85b1d5af76f0ea330c1ea)
+Model revision [dee0d3acd0f7b2794eeaab95046e60a91ec4e503](https://github.com/thatquantguy44/CashAxis/tree/dee0d3acd0f7b2794eeaab95046e60a91ec4e503)
 
-Offline HTML SHA-256 `a108f0632e621c8e174165c12324da00bc0a6b4772aa0dbc5d3c19aaf2d7ce97`
+Offline HTML SHA-256 `d4f05c8a8e24507156dcf7316e97b3f11b8450f0ffce4bf2d547aa2a45437fc1`
 
 [Claims ledger](claims.csv) · [Publication index](README.md)
 
@@ -94,7 +94,7 @@ Before leaving, save the header **HTML** for the decision record, **CSV** for ta
 
 ## Replay and troubleshoot
 
-**U07 · Platform workflow.** The application imports CSV. To replay a header JSON download, use Node 24 in the pinned repository after installing dependencies with `npm ci`. Use a POSIX shell and quote paths that contain spaces. Copy the file to a private working location and pass its path as the final argument in place of run.json. Keep sensitive files outside version control.
+**U07 · Platform workflow.** Use CSV for fund observations and the Scenarios tab for portable scenarios. To replay a header JSON download, use Node 24 in the pinned repository after installing dependencies with `npm ci`. Use a POSIX shell and quote paths that contain spaces. Copy the file to a private working location and pass its path as the final argument in place of run.json. Keep sensitive files outside version control.
 
 ```sh
 node --input-type=module - run.json <<'NODE'
@@ -122,4 +122,40 @@ Use this exact weight check for the pinned demo. Investigate mismatches before r
 | Silent change in eligible names | Compare publication dates and revisions to the expected roster. |
 | JSON lacks top-level config | Check for a Research JSON export. Its baseline is under base. Download header JSON for the script. |
 
-Record the cutoff, checksum, exact steps and error when escalating. Remove private data from shared diagnostics. The claims ledger maps U01–U07 to application controls and test evidence.
+Record the cutoff, checksum, exact steps and error when escalating. Remove private data from shared diagnostics. The claims ledger maps U01–U10 to application controls and test evidence.
+
+## Save and compare portfolio versions
+
+**U08 · Reset to the synthetic demo.** Open **Scenarios**. Enter Cash desk for **Account**, Treasury for **Mandate** and Reserve for **Scenario name**. Select **Save version**. The default keeps this record in memory until reload.
+
+1. Change **Min daily %** from 40 to 45. Save again with the same names. Compare A now shows the newer version and Compare B the earlier version. Verify the cutoff and read **B − A** before interpreting differences.
+2. Use **Duplicate A** for a separate copy. **Apply settings A** keeps current inputs, date, capital and trading instructions while applying the saved model settings. **Load A** replaces the live data and configuration. Export work first.
+3. Use **Export A JSON** to keep a portable record. Select **Import scenario JSON** to validate and re-solve that record. Allocation and Research JSON files are different formats.
+
+![Saved versions and live portfolio. The outline identifies the two comparison selectors.](assets/05-scenarios.png)
+
+**Keep on device** is an explicit choice for the next operation. Browser storage may be unavailable or cleared. Both persistent copies and exports contain unencrypted information. **Delete A** removes the selected saved record after confirmation. Retain a private backup before deleting anything important. The import size limit is 16 MiB.
+
+## Find a conflict without changing policy
+
+**U09 · Import panel.csv.** Choose January 2, 2026. Set the fund cap to 100%. Remove the last two factors and switch yield to Raw. Open **Diagnostics** and change **Min daily %** to 70.
+
+1. Select **Analyze limits**. The maximum observed daily liquidity in this example is 60%. Inspect the proposed feasible bound and the precision bracket. The live floor remains 70%. Download **Limit review CSV** before editing.
+2. Restore the floor to 40. Open **Mandates → Groups and eligibility**. Create a family named Reserve with F2 as a member. Select **Save group**. Add a rule for **Group exposure %**, choose Reserve in **Fund group**, use the upper-bound comparison and set **Limit** to 55. The raw yield becomes 1.55%.
+3. Restrict F2 and confirm that F1 takes the full weight. Undo the restriction. **Use approved list** limits eligibility to checked names. Restrictions still take precedence.
+
+![The highlighted diagnostic panel identifies a conflicting floor without changing the allocation policy.](assets/06-conflict.png)
+
+Use child groups to combine existing sets. A member appearing twice within a parent counts once. Check filters in Scope when the selected set is unexpectedly small. A stopped analysis or a fixed restriction can leave no proven repair.
+
+## Raise cash against a deadline
+
+**U10 · Restore the demo and import holdings.csv in Trading.** The opening book is USD 1,000. Under **Raise cash** choose **All unlocked**, select USD and enter 100. Leave **Allow additional trades** off. Choose **Optimize cash raise**. Verify USD 100 sold, zero purchases and USD 900 remaining.
+
+1. To narrow the source, choose **Select funds** or **Mandate group**. Percentages use the selected unlocked balance. Apply the plan again after changing source or size. This replaces prior sale instructions and flow.
+2. In **Fund trading terms**, enter overrides for costs, locks and settlement days. Use **Withdrawal day** for the cash deadline. Download **Settlement CSV** and check each balance. Day zero is the decision date. Enter actual offsets, including weekends and holidays.
+3. Select MIP before setting minimum tickets, minimum holdings, a USD increment or share decimals. Choose only one increment convention per fund.
+
+![The highlighted cash panel shows the proposed withdrawal and eligible opening amount.](assets/07-raise.png)
+
+**Withdraw pro rata** distributes the sale proportionally. **Sell and reinvest** keeps capital invested. Earlier sale settlement than purchase settlement can require MIP for flexible trading. If an increment is too fine, review the permitted lot convention with the mandate owner. Never silently round an instruction.

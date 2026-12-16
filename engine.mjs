@@ -409,11 +409,19 @@ export function solve(h, data, c) {
     ...extensions.flatMap((m) => m.bounds),
     ...rows.map((_, i) => " 0 <= x" + i + " <= " + c.cap / 100),
   );
-  if (mip) lines.push("Binary", ...binary);
+  if (mip) {
+    lines.push("Binary", ...binary, ...(tradeModel.binary ?? []));
+    if (tradeModel.general?.length)
+      lines.push("General", ...tradeModel.general);
+  }
   const lp = [...lines, "End"].join("\n");
   return h.withModel({ format: "lp", data: lp }, (model) => {
     model.options.set("time_limit", 8);
     model.options.set("mip_rel_gap", 0);
+    // Tightening the default integer tolerance can produce false infeasibility
+    // when one cent represents 1e-10 of capital. Verify actual trade lots after solving.
+    if (mip && c.rebalance && !tradeModel.general?.length)
+      model.options.set("mip_feasibility_tolerance", 1e-9);
     model.run();
     const status = model.getModelStatus();
     check(
@@ -429,7 +437,7 @@ export function solve(h, data, c) {
                 "."
               : "") +
             (c.rebalance
-              ? " Check directed sales, locked holdings, turnover and permitted repurchases."
+              ? " Check directed sales, locked holdings, turnover and permitted repurchases. Verify ticket sizes and settlement funding."
               : "")
         : "No optimal solution • HiGHS status " + status,
     );

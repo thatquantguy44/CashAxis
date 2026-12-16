@@ -1,10 +1,10 @@
 # CashAxis Business Guide
 
-**Review edition 01 · CashAxis model 0005–0007 · Technical validation 2026-12-16**
+**Review edition 02 · CashAxis model 0009, 0010 and 0012 · Technical validation 2026-12-16**
 
-Model revision [f604978a8e4e7f20f9c85b1d5af76f0ea330c1ea](https://github.com/thatquantguy44/CashAxis/tree/f604978a8e4e7f20f9c85b1d5af76f0ea330c1ea)
+Model revision [dee0d3acd0f7b2794eeaab95046e60a91ec4e503](https://github.com/thatquantguy44/CashAxis/tree/dee0d3acd0f7b2794eeaab95046e60a91ec4e503)
 
-Offline HTML SHA-256 `a108f0632e621c8e174165c12324da00bc0a6b4772aa0dbc5d3c19aaf2d7ce97`
+Offline HTML SHA-256 `d4f05c8a8e24507156dcf7316e97b3f11b8450f0ffce4bf2d547aa2a45437fc1`
 
 [Claims ledger](claims.csv) · [Publication index](README.md)
 
@@ -104,4 +104,27 @@ Record the decision date, build checksum, data owner, expected and actual univer
 
 Keep baseline JSON and the relevant Research JSON together. Add the trade export when positions were supplied. Treat the files as confidential when they contain real holdings. Escalate unexplained differences to the validator before operational use.
 
-Evidence for B01–B05 is indexed in the claims ledger. All decisions here are illustrative.
+Evidence for B01–B06 is indexed in the claims ledger. All decisions here are illustrative.
+
+## Fund a withdrawal and compare the alternatives
+
+**B06 · Synthetic decision exercise.** A cash manager holds USD 200 in each of F1 and F2. F2 is locked and its family may hold at most 55% of the remaining book. F1 trades in USD 10 steps, charges 20 bp on sales and pays proceeds two days after the decision. Both funds are otherwise eligible. Use MIP with a 100% fund cap and no further binding limits. The desk requests USD 20 on day two.
+
+| Decision item | USD 20 withdrawal | USD 30 withdrawal |
+|---|---:|---:|
+| Capital remaining | 380 | 370 |
+| F2 exposure | 52.63% | 54.05% |
+| F1 shares sold at NAV 2 | 10 | 15 |
+| Estimated external cost | USD 0.04 | USD 0.06 |
+
+Both instructions can settle on day two. A day-zero request cannot use these proceeds. A USD 21 request fails the increment. A USD 40 sale leaves F2 at 55.56% of the USD 360 balance, exceeding the cap. The available position alone overstates the cash that can be raised.
+
+### Decision record
+
+Retain the USD 20 case as a candidate conditional on confirmation of settlement and external costs. Escalate the USD 40 case. Before asking for a limit exception, identify other approved sources and check whether any restriction or lock prevents their use. A diagnostic proposal estimates what would need to change. It confers no authority.
+
+### Preserve the alternatives
+
+Save the alternatives under the same account, mandate and scenario name. Label the chosen baseline explicitly in Compare A. The last save becomes A, so confirm the order before interpreting B minus A. Match cutoff, holdings, units, model checksum and policy assumptions. If an input differs, name that difference in the decision record. Use a scenario export for restoration and keep the allocation and settlement reports as supporting evidence.
+
+Store sensitive records only on an approved device. Local storage is unencrypted, and account labels provide no access separation. Prefer session-only use when the workstation is shared.

@@ -1,4 +1,10 @@
 import React, { useRef, useState } from "react";
+import {
+  clearSource,
+  RaiseCash,
+  FundTerms,
+  SettlementTable,
+} from "./TradingControls.jsx";
 import Papa from "papaparse";
 
 const blankSale = { saleUnit: "none", saleSize: 0 };
@@ -169,6 +175,7 @@ export default function TradePanel({ c, set, data, r }) {
       saleSize: p.amount > 0 ? ratio * 100 : 0,
     }));
     change({
+      ...clearSource,
       holdings,
       flowUsd: -current * ratio,
       lockOthers: true,
@@ -293,7 +300,9 @@ export default function TradePanel({ c, set, data, r }) {
                 </button>
                 <button
                   className={b.liquidateAll ? "on" : ""}
-                  onClick={() => change({ liquidateAll: true, flowUsd: 0 })}
+                  onClick={() =>
+                    change({ ...clearSource, liquidateAll: true, flowUsd: 0 })
+                  }
                 >
                   Sell all &amp; reinvest
                 </button>
@@ -320,6 +329,16 @@ export default function TradePanel({ c, set, data, r }) {
                 />
               </label>
               {field("flowUsd", "Net flow USD")}
+              <label>
+                Withdrawal day
+                <NumberBox
+                  name="Withdrawal day"
+                  value={b.withdrawalDays ?? 0}
+                  onChange={(v) =>
+                    change({ withdrawalDays: v === "" ? undefined : v })
+                  }
+                />
+              </label>
               {field("maxTurnoverPct", "Turnover cap %")}
               {field("buyBps", "Buy cost bp")}
               {field("sellBps", "Sell cost bp")}
@@ -352,18 +371,20 @@ export default function TradePanel({ c, set, data, r }) {
               >
                 Apply across holdings
               </button>
-              <small>Replaces individual sales and net flow</small>
+              <small>
+                Replaces individual sales, source restrictions and net flow
+              </small>
             </div>
             <div className="trade-actions">
               <button
                 disabled={!(planned > 0 && planned < current)}
-                onClick={() => change({ flowUsd: -planned })}
+                onClick={() => change({ exactRaise: false, flowUsd: -planned })}
               >
                 Withdraw planned sales
               </button>
               <button
                 className={b.flowUsd === 0 ? "on" : ""}
-                onClick={() => change({ flowUsd: 0 })}
+                onClick={() => change({ exactRaise: false, flowUsd: 0 })}
               >
                 Reinvest proceeds
               </button>
@@ -371,7 +392,7 @@ export default function TradePanel({ c, set, data, r }) {
                 <input
                   type="checkbox"
                   checked={b.lockOthers}
-                  disabled={b.liquidateAll}
+                  disabled={b.liquidateAll || b.exactRaise}
                   onChange={(e) => change({ lockOthers: e.target.checked })}
                 />
                 Only sell specified amounts
@@ -380,21 +401,31 @@ export default function TradePanel({ c, set, data, r }) {
                 <input
                   type="checkbox"
                   checked={b.allowBuyback || b.liquidateAll}
-                  disabled={b.liquidateAll}
+                  disabled={b.liquidateAll || b.exactRaise}
                   onChange={(e) => change({ allowBuyback: e.target.checked })}
                 />
                 Allow buybacks
               </label>
             </div>
+            {b.exactRaise && (
+              <div className="trade-actions exact-raise">
+                <b>Exact cash raise active · purchases disabled</b>
+                <button onClick={() => change({ exactRaise: false })}>
+                  Allow purchases
+                </button>
+              </div>
+            )}
             <p>
-              {b.liquidateAll
-                ? "All holdings sell first. Individual sale instructions are suspended. Every eligible fund may be repurchased."
-                : (b.lockOthers
-                    ? "Only instructed sales are permitted. Clear the lock to let the optimizer sell other positions. "
-                    : "The optimizer may sell additional holdings. ") +
-                  (b.allowBuyback
-                    ? "Funds sold by instruction may be repurchased."
-                    : "After a specified sale the fund cannot exceed its remaining balance.")}{" "}
+              {b.exactRaise
+                ? "Sales must equal the requested withdrawal. "
+                : b.liquidateAll
+                  ? "All holdings sell first. Individual sale instructions are suspended. Every eligible fund may be repurchased."
+                  : (b.lockOthers
+                      ? "Only instructed sales are permitted. Clear the lock to let the optimizer sell other positions. "
+                      : "The optimizer may sell additional holdings. ") +
+                    (b.allowBuyback
+                      ? "Funds sold by instruction may be repurchased."
+                      : "After a specified sale the fund cannot exceed its remaining balance.")}{" "}
               Positive flow adds cash. Negative flow withdraws it. Withdrawal
               sets flow once to the current planned sales. Target capital must
               stay positive.
@@ -405,6 +436,10 @@ export default function TradePanel({ c, set, data, r }) {
               illustrative for new and omitted positions.
             </p>
           </section>
+          <RaiseCash
+            {...{ b, groups: c.groups, change, current, NumberBox, cash }}
+          />
+          <FundTerms {...{ b, edit }} />
           <div className="trade-totals">
             {[
               ["Opening USD", cash(current)],
@@ -538,6 +573,12 @@ export default function TradePanel({ c, set, data, r }) {
               “All” for a full exit. A zero-sized sale requires “None”.
             </p>
           </section>
+          <SettlementTable
+            rows={result?.settlements}
+            date={c.date}
+            download={download}
+            cash={cash}
+          />
           {result && (
             <section>
               <h3>
@@ -566,6 +607,11 @@ export default function TradePanel({ c, set, data, r }) {
                         "Target $",
                         "Target shares",
                         "Cost $",
+                        "Buy bp",
+                        "Sell bp",
+                        "Buy day",
+                        "Sell day",
+                        "Locked",
                       ].map((x) => (
                         <th key={x}>{x}</th>
                       ))}
@@ -586,6 +632,11 @@ export default function TradePanel({ c, set, data, r }) {
                         <td>{cash(t.targetUsd)}</td>
                         <td>{numeric(t.targetShares)}</td>
                         <td>{cash(t.costUsd)}</td>
+                        <td>{numeric(t.buyBps)}</td>
+                        <td>{numeric(t.sellBps)}</td>
+                        <td>{numeric(t.buyDays)}</td>
+                        <td>{numeric(t.sellDays)}</td>
+                        <td>{t.locked ? "Yes" : "No"}</td>
                       </tr>
                     ))}
                   </tbody>

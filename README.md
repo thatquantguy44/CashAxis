@@ -94,3 +94,10 @@ Run `npm run qa:portfolio` with the same environment for all four concurrent bro
 - **Exports** — Header exports always refer to the baseline. Research JSON includes the inputs, baseline, scenario configuration, diagnostics and solved weights. Frontier CSV summarizes the grid. All are local and may include confidential positions.
 
 Run npm test and npm run build, then CHROMIUM_PATH=/path/to/chromium npm run qa:portfolio with Python Playwright installed.
+
+## Operating portfolios
+
+- **Scenarios** captures named versions for each account and mandate. Compare two saved solutions against the live book. Load a version to replace inputs, or apply settings to preserve live positions, date and cash flow. The device option stores unencrypted inputs in browser storage. Default session records disappear on reload. Export portable JSON before closing the app. Run IDs fingerprint effective observations and configuration, not identity or permission.
+- **Mandates** accepts nested groups, approved lists and restrictions. Exclusion sets final weight to zero. Check opening positions and locks for conflicts. **Diagnostics → Analyze limits** isolates one conflicting set and estimates changes by re-solving. It never modifies active limits.
+- **Trading** accepts fund-level rates, locks, trade sizes and settlement offsets. Select a sale universe and apply **Optimize cash raise** to finance the requested withdrawal. Exact withdrawals prohibit purchases. Check projected trades and settlement balances. Discrete tickets and share precision use MIP. One fund may use either a dollar step or a share step. The ratio of the larger of opening fund amount and target capital to step size must be at most ten billion. This protects numerical resolution. Costs are funded separately.
+- Reproduce the combined example with `node --test workflows.test.mjs` and `CHROMIUM_PATH=/path/to/chromium python scripts/qa_workflows.py`. See the [publication index](docs/model/README.md) for operating instructions.

@@ -1,3 +1,4 @@
+import { eligibility, groupIndex } from "./groups.mjs";
 // Compute the exact continuous bound with only the budget and common cap.
 // Other mandates, integrality and turnover can narrow this interval.
 function extreme(coefficients, cap, direction) {
@@ -25,6 +26,20 @@ export function mandates(rows, c) {
     bounds = [],
     cost = [];
   const ids = new Set(rows.map((r) => r.fund));
+  const groups = groupIndex(c.groups, ids);
+  const policy = eligibility(ids, c.approved, c.restricted);
+  const excluded = new Set(policy.excluded);
+  const ineligible = [];
+  rows.forEach((row, index) => {
+    if (excluded.has(row.fund)) {
+      constraints.push(" eligibility" + index + ": x" + index + " = 0");
+      ineligible.push(row);
+    }
+  });
+  if (excluded.size && cap * policy.allowed.length < 100 - 1e-9)
+    throw Error(
+      "Infeasible • approved and restricted lists leave too little capacity under the fund cap.",
+    );
   const names = new Set();
   const evaluators = rules.map((rule, i) => {
     const name = typeof rule?.name === "string" ? rule.name.trim() : "";
@@ -61,10 +76,13 @@ export function mandates(rows, c) {
       return row.stats[k];
     }
     const selected = new Set(funds);
+    const scope = rule.group === undefined ? null : groups.get(rule.group);
+    requireValid(scope !== undefined, "Unknown group " + rule.group);
     let matches = 0;
     const coefficients = rows.map((row) => {
       const value = key === "__weight" ? 100 : metric(row, key);
       const observed = when == null ? null : metric(row, when.key);
+      if (scope && !scope.has(row.fund)) return 0;
       if (selected.size && !selected.has(row.fund)) return 0;
       if (
         when != null &&
@@ -77,7 +95,11 @@ export function mandates(rows, c) {
     requireValid(matches, "No funds match the selection on this date.");
     const direction = op === ">=" ? 1 : -1;
     if (!soft) {
-      const best = extreme(coefficients, cap / 100, direction);
+      const best = extreme(
+        coefficients.filter((_, i) => !excluded.has(rows[i].fund)),
+        cap / 100,
+        direction,
+      );
       if (direction * (best - limit) < -tolerance)
         throw Error(
           "Infeasible • " +
@@ -88,7 +110,9 @@ export function mandates(rows, c) {
             limit +
             " but the " +
             (direction === 1 ? "maximum" : "minimum") +
-            " under the fund cap is " +
+            (excluded.size
+              ? " under eligibility and the fund cap is "
+              : " under the fund cap is ") +
             Number(best.toPrecision(8)) +
             ".",
         );
@@ -149,7 +173,28 @@ export function mandates(rows, c) {
       const penalty = details.reduce((sum, d) => sum + d.penalty, 0);
       if (!Number.isFinite(penalty))
         throw Error("Invalid mandate penalty total.");
-      return { penalty, details };
+      if (
+        ineligible.some(
+          (row) => !Number.isFinite(row.weight) || Math.abs(row.weight) > 1e-8,
+        )
+      )
+        throw Error("Allocation failed eligibility check.");
+      const result = { penalty, details };
+      if (c.approved !== undefined || c.restricted !== undefined || groups.size)
+        result.eligibility = policy;
+      if (groups.size) {
+        const weights = new Map(rows.map((row) => [row.fund, row.weight]));
+        result.groups = c.groups.map(({ name, kind = "custom" }) => {
+          const funds = [...groups.get(name)];
+          return {
+            name,
+            kind,
+            funds,
+            exposure: funds.reduce((v, id) => v + 100 * weights.get(id), 0),
+          };
+        });
+      }
+      return result;
     },
   };
 }

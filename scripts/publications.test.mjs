@@ -8,7 +8,7 @@ const read = (path) => fs.readFileSync(dir + path, "utf8");
 const hash = (file) =>
   createHash("sha256").update(fs.readFileSync(file)).digest("hex");
 const instance = JSON.parse(
-  fs.readFileSync("specs/0008-model-documentation/evidence/instance.json"),
+  fs.readFileSync("specs/0012-advanced-trading/evidence/instance.json"),
 );
 const csv = (file) =>
   Papa.parse(read(file), { header: true, skipEmptyLines: true }).data;
