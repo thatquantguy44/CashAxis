@@ -4,7 +4,7 @@
 
 ## Current state and next action
 
-CashAxis is an institutional support platform. The confirmed audiences are cash managers, platform teams, and validators. The White Paper requires graduate-level mathematical rigor, the Business Guide focuses on business interpretation, and the User Guide gives step-by-step instructions. The first White Paper defers historical empirical research and backtesting. Four [review editions](../../docs/model/README.md) are ready. T05 remains open for an unaided operator walkthrough and accountable owner review before release.
+CashAxis is an institutional support platform. The confirmed audiences are cash managers, platform teams, and validators. The White Paper requires graduate-level mathematical rigor, the Business Guide focuses on business interpretation, and the User Guide gives step-by-step instructions. The first White Paper defers historical empirical research and backtesting. Four updated [review editions](../../docs/model/README.md) are ready. T05 remains open for an unaided operator walkthrough and accountable owner review before release.
 
 ## Environment and ownership
 
@@ -12,7 +12,7 @@ Node 24, npm ci, Python Playwright and Chromium. Model owner maintains source re
 
 ## Reproduction and verification
 
-Keep this package open. The model commit predates the scope, so use a separate checkout for verification. GitHub access to CashAxis is required.
+For the current second edition use the [integrated review](../0012-advanced-trading/evidence/technical-review.md) and [replay](../0012-advanced-trading/evidence/replay.md). The original first-edition instructions below use a separate checkout. GitHub access to CashAxis is required.
 
 ```sh
 git clone https://github.com/thatquantguy44/CashAxis.git CashAxis-reference

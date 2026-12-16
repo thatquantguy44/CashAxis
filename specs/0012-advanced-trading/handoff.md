@@ -22,4 +22,4 @@ trading.test.mjs and scripts/qa_workflows.py. Research simulation only. Settleme
 
 Retain input evidence and revert the integrated change on regression. Reject impossible instructions, unfunded settlements, unsupported integer requests and missing inputs. Validate actual legs and limits after the solve.
 
-Publication impact — White Paper, Business Guide, User Guide, Validation Report — Explain gross instructions, cash optimization, discrete trading and settlement controls.
+Publication impact — White Paper, Business Guide, User Guide, Validation Report — Edition 02 documents cash optimization, discrete trading, settlement, grouping and scenario replay. See [technical review](evidence/technical-review.md).

@@ -18,7 +18,7 @@ None.
 
 ### [0008 · White Paper, Business Guide, How-To User Guide and Model Validation and Governance Report](specs/0008-model-documentation/spec.md)
 
-CashAxis is an institutional support platform. The confirmed audiences are cash managers, platform teams, and validators. The White Paper requires graduate-level mathematical rigor, the Business Guide focuses on business interpretation, and the User Guide gives step-by-step instructions. The first White Paper defers historical empirical research and backtesting. Four [review editions](docs/model/README.md) are ready. T05 remains open for an unaided operator walkthrough and accountable owner review before release.
+CashAxis is an institutional support platform. The confirmed audiences are cash managers, platform teams, and validators. The White Paper requires graduate-level mathematical rigor, the Business Guide focuses on business interpretation, and the User Guide gives step-by-step instructions. The first White Paper defers historical empirical research and backtesting. Four updated [review editions](docs/model/README.md) are ready. T05 remains open for an unaided operator walkthrough and accountable owner review before release.
 
 [Handoff](specs/0008-model-documentation/handoff.md) · [Tasks](specs/0008-model-documentation/tasks.md) · [Roadmap](specs/0008-model-documentation/roadmap.md)
 
@@ -35,4 +35,4 @@ CashAxis is an institutional support platform. The confirmed audiences are cash 
 - [0010 · Advanced mandates and constraint diagnostics](specs/0010-advanced-constraints/spec.md) · [Handoff](specs/0010-advanced-constraints/handoff.md)
 - [0012 · Trading and cash raising](specs/0012-advanced-trading/spec.md) · [Handoff](specs/0012-advanced-trading/handoff.md)
 
-Source fingerprint `d9961eb1ef294b65` · See [commit history](https://github.com/thatquantguy44/CashAxis/commits/main/HANDOFF.md) for changes.
+Source fingerprint `a4db5aa6b66c50e0` · See [commit history](https://github.com/thatquantguy44/CashAxis/commits/main/HANDOFF.md) for changes.

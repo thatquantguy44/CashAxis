@@ -1,10 +1,10 @@
 # Model Validation and Governance Report
 
-**Review edition 01 · CashAxis model 0005–0007 · Technical validation 2026-12-16**
+**Review edition 02 · CashAxis model 0009, 0010 and 0012 · Technical validation 2026-12-16**
 
-Model revision [f604978a8e4e7f20f9c85b1d5af76f0ea330c1ea](https://github.com/thatquantguy44/CashAxis/tree/f604978a8e4e7f20f9c85b1d5af76f0ea330c1ea)
+Model revision [dee0d3acd0f7b2794eeaab95046e60a91ec4e503](https://github.com/thatquantguy44/CashAxis/tree/dee0d3acd0f7b2794eeaab95046e60a91ec4e503)
 
-Offline HTML SHA-256 `a108f0632e621c8e174165c12324da00bc0a6b4772aa0dbc5d3c19aaf2d7ce97`
+Offline HTML SHA-256 `d4f05c8a8e24507156dcf7316e97b3f11b8450f0ffce4bf2d547aa2a45437fc1`
 
 [Claims ledger](claims.csv) · [Publication index](README.md)
 
@@ -21,7 +21,7 @@ The scope covers synthetic cases, the pinned offline build and its Node engine. 
 | Are small optima correct? | Closed-form examples and validation-cases.test.mjs | Agreement on deterministic LP, MIP and QP cases |
 | Does the shipped application agree with the source? | Browser capture and Node replay | Agreement for a pinned synthetic run |
 | Are instructions respected? | Trading and combined tests | Cash reconciliation, restrictions and failures on fixtures |
-| Is the interface reproducible? | Five offline browser suites | Tested controls and exports in Chromium |
+| Is the interface reproducible? | Six offline browser suites | Tested controls and exports in Chromium |
 
 ### Independence of the checks
 
@@ -119,6 +119,28 @@ No evidence here supports expected outperformance, stressed market capacity or s
 
 ### Evidence to retain
 
-From the reference checkout run npm ci, npm test and the offline browser suite described in the publication index. Run the additional analytical tests from the documentation branch. Compare the checksum before rebuilding. Re-run the capture check in the Spec 0008 evidence folder. Store real account evidence only in an approved private location.
+Use the branch tip for the complete test suite and the browser checks described in the publication index. Compare the checksum before rebuilding. Re-run the capture check in the Spec 0012 evidence folder. Store real account evidence only in an approved private location.
 
-**Disposition.** The cases support continued synthetic evaluation. Operational deployment, external distribution and independent institutional sign-off remain undecided. The owner should reopen validation on a material data, solver, objective, constraint, user-interface or export change. The claims ledger maps V01–V05 to the evidence and proposed controls.
+**Disposition.** The cases support continued synthetic evaluation. Operational deployment, external distribution and independent institutional sign-off remain undecided. The owner should reopen validation on a material data, solver, objective, constraint, user-interface or export change. The claims ledger maps V01–V06 to the evidence and proposed controls.
+
+## Validate a saved funding plan
+
+**V06 · Integrated synthetic challenge.** The browser test combines a 55% family cap on F2 with a locked USD 200 position in that fund. The other USD 200 position, F1, has a USD 10 sale step and costs 20 bp. The USD 20 withdrawal leaves F2 at 52.631579% of the remaining USD 380. Selling ten shares at NAV 2 incurs USD 0.04 externally. The end-of-day balance must return to zero.
+
+| Challenge | Required observation |
+|---|---|
+| Sale on day two, withdrawal on day zero | No feasible export |
+| Move withdrawal to day two | Sales fund the outflow and leave no residual cash |
+| Request USD 21 instead of 20 | Reject the indivisible ticket |
+| Save a USD 30 alternative | Compare the two versions and recover the USD 20 record after reload |
+| Alter a saved name without recomputing its checksum | Reject import and keep the previous record |
+
+### Numerical scale
+
+The large-book regression exercises a USD 1,000.01 withdrawal from USD 100 million in QP and a cent-increment MIP. Continuous exact withdrawals eliminate redundant buy variables. For integer lot models the solver retains its default integrality tolerance and the engine checks actual reconstructed trades. The regression also rejects USD 1,000.015 when only cents are permitted.
+
+The ratio of the larger of final capital and the opening fund value to the trade step cannot exceed ten billion. This guard limits extreme coefficient scaling. It does not certify every portfolio inside that boundary.
+
+### Residual risks
+
+Diagnostic searches are limited to 256 solver requests and a 15-second inter-solve budget by default. Inspect any incomplete result. A scenario fingerprint can detect an accidental mismatch but cannot establish authenticity. Calendar offsets, approved lists and group membership remain operator inputs. Retain the versioned build and independent policy checks alongside exported decisions.

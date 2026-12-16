@@ -33,6 +33,18 @@ def exercise(page):
     def upload(locator, name, data, mime="text/csv"):
         locator.set_input_files({"name": name, "mimeType": mime, "buffer": data})
 
+    # U10 in the User Guide uses the separate five-position demo.
+    click("Trading")
+    field("Holdings CSV").set_input_files("docs/model/assets/holdings.csv")
+    field("Cash unit").select_option("usd")
+    field("Cash requested").fill("100")
+    click("Optimize cash raise")
+    demo = report()
+    near(demo["config"]["amount"], 900)
+    near(demo["rebalance"]["sellUsd"], 100)
+    near(demo["rebalance"]["buyUsd"], 0)
+    page.reload()
+
     upload(page.locator("header input[type=file]"), "pair.csv",
            b"date,fund,yield,daily,weekly,wam\n"
            b"2026-01-02,F1,1,60,80,20\n"

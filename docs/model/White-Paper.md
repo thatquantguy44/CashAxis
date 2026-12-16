@@ -1,10 +1,10 @@
 # CashAxis White Paper
 
-**Review edition 01 · CashAxis model 0005–0007 · Technical validation 2026-12-16**
+**Review edition 02 · CashAxis model 0009, 0010 and 0012 · Technical validation 2026-12-16**
 
-Model revision [f604978a8e4e7f20f9c85b1d5af76f0ea330c1ea](https://github.com/thatquantguy44/CashAxis/tree/f604978a8e4e7f20f9c85b1d5af76f0ea330c1ea)
+Model revision [dee0d3acd0f7b2794eeaab95046e60a91ec4e503](https://github.com/thatquantguy44/CashAxis/tree/dee0d3acd0f7b2794eeaab95046e60a91ec4e503)
 
-Offline HTML SHA-256 `a108f0632e621c8e174165c12324da00bc0a6b4772aa0dbc5d3c19aaf2d7ce97`
+Offline HTML SHA-256 `d4f05c8a8e24507156dcf7316e97b3f11b8450f0ffce4bf2d547aa2a45437fc1`
 
 [Claims ledger](claims.csv) · [Publication index](README.md)
 
@@ -140,4 +140,40 @@ At 45 the yield is 1.5%. Raising the floor by one point sacrifices 3.3333 bp. At
 
 The pinned composite LP earns a **synthetic** 4.1558% quoted yield with 43.376% daily liquidity and objective 0.438481. A floor change from 40 to 41 leaves that solution feasible and optimal. The price is zero. Composite score units do not convert directly to yield basis points. MIP and QP display finite re-solves only. Compare moves in net score, yield and weights separately.
 
-Source anchors and replay instructions are indexed under W01–W06 in the accompanying claims ledger.
+Source anchors and replay instructions are indexed under W01–W08 in the accompanying claims ledger.
+
+## Group policy and conflict isolation
+
+**W07 · Separate the scoring population from the investable set.** Let $P$ denote the published universe, $A$ the approved set (default $P$) and $R$ the restricted set. Set $x_i=0$ outside $A\setminus R$. A restriction overrides approval. The peer normalization still includes published excluded funds. An excluded holding may need a sale to reach zero. Locking that position can make the policy infeasible.
+
+A group's membership is the union of its direct identifiers and its children's resolved sets. A parent counts each name once. A child and its parent can both constrain the same weight. Within a rule, intersect that group with any explicit names and qualifying observations. Fund metadata is user supplied. The system does not infer underlying exposures.
+
+### Infeasible policy
+
+For each adjustable hard limit $b_j$ define a loose endpoint $e_j$. Move toward it by fraction $t$ using $b_j(t)=b_j+t(e_j-b_j)$, rounding holding-count limits down. Eligibility, soft preferences, settlement and trading instructions remain fixed. If the loosened model still fails, relaxing these controls cannot supply a demonstrated repair.
+
+A deletion pass retains one irreducible conflict among tested limits. Other conflicts can coexist. For each isolated edit that restores feasibility, bisection brackets the smallest move along that axis. When no single edit works, search the common fraction toward all endpoints. This minimizes the largest normalized move along that policy path, subject to numerical precision. It does not minimize total dollars or the number of changed limits.
+
+### Economic interpretation
+
+Compare the loose endpoint with the feasible boundary portfolio. On a valid baseline compare each loose endpoint with the baseline instead. A reported yield cost of 50 bp for the two-fund 45% daily floor follows from a loose yield of 2% and a constrained yield of 1.5%. A shared joint cost is counted once. Results retain the active configuration until an operator makes an edit.
+
+## Cash sources, integer tickets and settlement
+
+**W08 · Optimize funding subject to a deadline.** For an exact withdrawal $W>0$, $A=\sum_i H_i-W$ must remain positive. Purchases are zero and gross sales sum to $W$. A fund outside the selected source set cannot sell. A locked fund can neither sell nor buy. Under an exact withdrawal, sales settling after the deadline cannot fund the cash need.
+
+For sale and purchase offsets $s_i,b_i$ and signed flows $F_d$, the funding constraint at each event day $t$ is
+
+$$\sum_{s_i\le t}S_i-\sum_{b_i\le t}B_i+\sum_{d\le t}F_d\ge0.$$
+
+Offsets are calendar days supplied by the operator, with same-day netting. Deposits arrive on day zero. The terminal balance follows from the budget identity. Costs are external. With fund-specific buy and sell rates in bp, the score deduction is
+
+$$P_{trade}=\frac{\gamma}{10000 A}\sum_i (r_i^B B_i+r_i^S S_i).$$
+
+### Ticket feasibility
+
+MIP is required for minimum tickets, minimum positions, dollar increments and share precision. For a nonnegative gross leg $z_i$ with minimum $m_i$, upper bound $U_i$ and activation binary $a_i$, impose $m_i a_i\le z_i\le U_i a_i$. A configured step adds $z_i=k_i\Delta_i$ with nonnegative integer $k_i$. Use a USD increment or $\Delta_i=\mathrm{NAV}_i/10^{d_i}$ for $d_i$ trade-share decimals. Nonzero positions must also respect any specified dollar minimum. The MIP blocks unsupported discretionary round trips that could simulate funding or satisfy a ticket minimum.
+
+### Replay
+
+The scenario run ID fingerprints the effective dated observations and model configuration. Re-solving an identical input requires the same model build for a controlled comparison. Compare the HTML checksum separately. Account names, mandate labels and version numbers organize the records and do not authenticate them.
