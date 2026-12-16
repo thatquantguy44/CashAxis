@@ -545,3 +545,203 @@ export function solve(h, data, c) {
     };
   });
 }
+
+// Session-only overlay. Neither snapshot configuration nor scenario IDs include it.
+export const forecastDefaults = {
+  enabled: false,
+  days: 30,
+  cash: 0,
+  reserve: 0,
+  lag: 1,
+  missed: false,
+  holidays: "",
+  haircut: 0,
+  buffer: 0,
+  events: [],
+};
+export function forecast(h, r, f = forecastDefaults) {
+  if (f.enabled === false) return { status: "Off" };
+  check(
+    f.enabled === true && r?.status === "Optimal",
+    "Solve a valid allocation first.",
+  );
+  check(
+    !r.rebalance && !r.config.rebalance,
+    "Disable Trading first. Forecast assumes a settled basket.",
+  );
+  const iso = (d) =>
+    typeof d === "string" &&
+    /^\d{4}-\d\d-\d\d$/.test(d) &&
+    Number.isFinite(Date.parse(d)) &&
+    new Date(d).toISOString().startsWith(d);
+  const start = r.config.date,
+    principal = r.config.amount;
+  check(iso(start) && start < "9999-01-01", "Invalid start date.");
+  const amount = (x) => Number.isFinite(x) && x >= 0 && x <= 1e12;
+  check(
+    amount(principal) && principal > 0 && amount(f.cash) && amount(f.reserve),
+    "Use USD balances from 0 to 1 trillion.",
+  );
+  check(
+    Number.isInteger(f.days) &&
+      f.days >= 1 &&
+      f.days <= 366 &&
+      Number.isInteger(f.lag) &&
+      f.lag >= 0 &&
+      f.lag <= 30,
+    "Use 1–366 calendar days and 0–30 business days to settle.",
+  );
+  check(
+    typeof f.missed === "boolean" &&
+      typeof f.holidays === "string" &&
+      [f.haircut, f.buffer].every((x) => amount(x) && x <= 100),
+    "Check cutoff, closures and stress percentages (0–100).",
+  );
+  const closed = new Set(f.holidays.split(/[,\s]+/).filter(Boolean));
+  check([...closed].every(iso), "Enter closures as YYYY-MM-DD.");
+  const days = Array.from({ length: f.days }, (_, i) => {
+    const d = new Date(Date.parse(start) + 86400000 * i),
+      date = d.toISOString().slice(0, 10);
+    const open = ![0, 6].includes(d.getUTCDay()) && !closed.has(date);
+    return {
+      date,
+      open,
+      trade: open && (i !== 0 || !f.missed),
+      inflow: 0,
+      outflow: 0,
+      floor: f.reserve,
+    };
+  });
+  check(
+    Array.isArray(f.events) && f.events.length <= 200,
+    "Limit schedules to 200 rows.",
+  );
+  for (const { date, type, amount: value, repeat } of f.events) {
+    check(
+      iso(date) &&
+        date >= start &&
+        date <= days.at(-1).date &&
+        amount(value) &&
+        value > 0 &&
+        ["Subscription", "Redemption", "Reserve"].includes(type) &&
+        ["Once", "Daily", "Weekly", "Monthly"].includes(repeat),
+      "Check event type, recurrence, positive USD and start within the horizon.",
+    );
+    const first = (Date.parse(date) - Date.parse(start)) / 86400000;
+    for (let i = first; i < days.length; i++) {
+      const d = days[i];
+      if (repeat === "Once" && i > first) break;
+      if (repeat === "Weekly" && (i - first) % 7) continue;
+      if (repeat === "Monthly") {
+        const dt = new Date(d.date),
+          last = new Date(dt);
+        last.setUTCMonth(dt.getUTCMonth() + 1, 0);
+        if (dt.getUTCDate() !== Math.min(+date.slice(-2), last.getUTCDate()))
+          continue;
+      }
+      if (type === "Reserve") d.floor = Math.max(d.floor, value);
+      else if (type === "Subscription")
+        d.inflow += value * (1 - f.haircut / 100);
+      else d.outflow += value * (1 + f.buffer / 100);
+    }
+  }
+  let noTrade = f.cash,
+    total = principal + f.cash;
+  const settlements = days.map(() => []),
+    business = days.flatMap((d, i) => (d.open ? [i] : []));
+  for (const [i, d] of days.entries()) {
+    total += d.inflow + d.outflow;
+    check(total <= 1e13, "Reduce gross USD flows for numerical stability.");
+    noTrade += d.inflow - d.outflow;
+    d.noTrade = noTrade;
+    d.gap = Math.max(0, d.floor - noTrade);
+    const j = d.trade ? business[business.indexOf(i) + f.lag] : undefined;
+    d.settles = days[j]?.date ?? null;
+    if (j !== undefined) settlements[j].push(i);
+  }
+  // No late sales. A common lag preserves the sleeve's proportions in transit.
+  const rows = [],
+    objective = [];
+  days.forEach((d, i) => {
+    objective.push("x" + i, "- 0.001 b" + i, "- 0.001 s" + i);
+    rows.push(
+      "x" +
+        i +
+        " - b" +
+        i +
+        " + s" +
+        i +
+        (i ? " - x" + (i - 1) : "") +
+        " = " +
+        (i ? 0 : principal),
+      "k" +
+        i +
+        " + b" +
+        i +
+        settlements[i].map((j) => " - s" + j).join("") +
+        (i ? " - k" + (i - 1) : "") +
+        " = " +
+        ((i ? 0 : f.cash) + d.inflow - d.outflow),
+      "k" + i + " >= " + d.floor,
+    );
+    if (!d.trade) rows.push("b" + i + " = 0");
+    if (!d.settles) rows.push("s" + i + " = 0");
+  });
+  const lp =
+    "Maximize\n " +
+    objective.join(" + ").replaceAll("+ -", "-") +
+    "\nSubject To\n " +
+    rows.join("\n ") +
+    "\nEnd";
+  return h.withModel({ format: "lp", data: lp }, (m) => {
+    m.options.set("time_limit", 8);
+    m.run();
+    const status = m.getModelStatus();
+    if (status === 8) return { status: "Infeasible", days };
+    check(status === 7, "Forecast stopped with HiGHS status " + status);
+    const values = {};
+    m.getSolution().colValue.forEach((v, i) => (values[m.getColName(i)] = v));
+    let cash = f.cash,
+      invested = principal,
+      pending = 0,
+      score = 0;
+    const due = new Map(),
+      near = (a, b) => Math.abs(a - b) <= 0.01;
+    for (const [i, d] of days.entries()) {
+      const buy = values["b" + i],
+        sell = values["s" + i];
+      check(
+        buy >= -1e-6 &&
+          sell >= -1e-6 &&
+          Math.min(buy, sell) <= 1e-6 &&
+          (d.trade || buy <= 1e-6) &&
+          (d.settles || sell <= 1e-6) &&
+          sell <= invested + 1e-6,
+        "Invalid forecast trade.",
+      );
+      if (d.settles) due.set(d.settles, (due.get(d.settles) || 0) + sell);
+      const receipt = due.get(d.date) || 0;
+      invested += buy - sell;
+      pending += sell - receipt;
+      cash += d.inflow - d.outflow + receipt - buy;
+      check(
+        near(cash, values["k" + i]) &&
+          near(invested, values["x" + i]) &&
+          cash >= d.floor - 1e-6 &&
+          invested >= -1e-6 &&
+          pending >= -1e-6 &&
+          near(cash + pending + invested, principal + d.noTrade),
+        "Forecast balance check failed on " + d.date,
+      );
+      Object.assign(d, { buy, sell, receipt, cash, pending, invested });
+      score += invested - 0.001 * (buy + sell);
+    }
+    check(
+      near(pending, 0) &&
+        Math.abs(score - m.getObjectiveValue()) <=
+          0.01 + 1e-12 * Math.abs(score),
+      "Forecast objective or terminal check failed.",
+    );
+    return { status: "Optimal", days, score };
+  });
+}

@@ -9,6 +9,7 @@ Generated from [spec records](specs/README.md). Edit the source tasks and handof
 ## Open priorities
 
 - **P1** [0008/T05](specs/0008-model-documentation/tasks.md) · Release reviewers complete the unaided operator walkthrough and record model, validation and portfolio owner decisions on the four drafts. AC05
+- **P1** [0011/T01](specs/0011-cash-forecast/tasks.md) · Engineering after snapshot solve, implement and test the planner and update publication evidence · AC01
 
 ## Blocked
 
@@ -21,6 +22,12 @@ None.
 CashAxis is an institutional support platform. The confirmed audiences are cash managers, platform teams, and validators. The White Paper requires graduate-level mathematical rigor, the Business Guide focuses on business interpretation, and the User Guide gives step-by-step instructions. The first White Paper defers historical empirical research and backtesting. Four updated [review editions](docs/model/README.md) are ready. T05 remains open for an unaided operator walkthrough and accountable owner review before release.
 
 [Handoff](specs/0008-model-documentation/handoff.md) · [Tasks](specs/0008-model-documentation/tasks.md) · [Roadmap](specs/0008-model-documentation/roadmap.md)
+
+### [0011 · Optional cash forecasting and multi-period liquidity](specs/0011-cash-forecast/spec.md)
+
+Engineering owns M1 T01 on spec0011 from main 99dcde3. Refresh edition evidence after model verification.
+
+[Handoff](specs/0011-cash-forecast/handoff.md) · [Tasks](specs/0011-cash-forecast/tasks.md) · [Roadmap](specs/0011-cash-forecast/roadmap.md)
 
 ## Completed packages
 
@@ -35,4 +42,4 @@ CashAxis is an institutional support platform. The confirmed audiences are cash 
 - [0010 · Advanced mandates and constraint diagnostics](specs/0010-advanced-constraints/spec.md) · [Handoff](specs/0010-advanced-constraints/handoff.md)
 - [0012 · Trading and cash raising](specs/0012-advanced-trading/spec.md) · [Handoff](specs/0012-advanced-trading/handoff.md)
 
-Source fingerprint `a4db5aa6b66c50e0` · See [commit history](https://github.com/thatquantguy44/CashAxis/commits/main/HANDOFF.md) for changes.
+Source fingerprint `55c08eefb772dbb8` · See [commit history](https://github.com/thatquantguy44/CashAxis/commits/main/HANDOFF.md) for changes.

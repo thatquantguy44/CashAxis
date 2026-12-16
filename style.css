@@ -504,3 +504,10 @@ main.trade-layout {
 }
 .run-label { font-family:monospace;color:var(--gold) }
 .diagnose-link { margin-left:12px;color:var(--gold) }
+.planner p {padding: 6px 12px; line-height:1.5}
+.planner fieldset {min-width:0; border-bottom:1px solid var(--line)}
+.planner fieldset label:has([type=checkbox]) {display:flex; align-items:center; gap:6px}
+.planner input[type=checkbox] {width:auto}
+.planner .ladder {overflow:auto;max-height:430px}
+.planner .ladder td,.planner .ladder th {white-space:nowrap}
+.planner fieldset input[type=date] {width:165px}

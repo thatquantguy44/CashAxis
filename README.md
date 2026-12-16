@@ -101,3 +101,9 @@ Run npm test and npm run build, then CHROMIUM_PATH=/path/to/chromium npm run qa:
 - **Mandates** accepts nested groups, approved lists and restrictions. Exclusion sets final weight to zero. Check opening positions and locks for conflicts. **Diagnostics → Analyze limits** isolates one conflicting set and estimates changes by re-solving. It never modifies active limits.
 - **Trading** accepts fund-level rates, locks, trade sizes and settlement offsets. Select a sale universe and apply **Optimize cash raise** to finance the requested withdrawal. Exact withdrawals prohibit purchases. Check projected trades and settlement balances. Discrete tickets and share precision use MIP. One fund may use either a dollar step or a share step. The ratio of the larger of opening fund amount and target capital to step size must be at most ten billion. This protects numerical resolution. Costs are funded separately.
 - Reproduce the combined example with `node --test workflows.test.mjs` and `CHROMIUM_PATH=/path/to/chromium python scripts/qa_workflows.py`. See the [publication index](docs/model/README.md) for operating instructions.
+
+## Optional cash forecast
+
+Open **Forecast** and check **Enable forecast**. Enter additional cash and a daily reserve, add dated withdrawals, subscriptions or reserve peaks, then select **Run forecast**. Review the gap without trades and the proposed settlement ladder separately. Save **Forecast JSON** before leaving the tab. Uncheck to pause and keep inputs, or use **Clear forecast** to discard them. New data, loading a scenario or reloading the page resets the planner. Snapshot exports and saved scenarios stay independent.
+
+The [0011 planner](specs/0011-cash-forecast/spec.md) assumes a settled target basket with fixed relative weights. Trading must be disabled. From Node use `forecast(h, optimalSnapshot, {...forecastDefaults, enabled:true})` in engine.mjs.

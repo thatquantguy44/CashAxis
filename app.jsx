@@ -1,3 +1,5 @@
+import Forecast from "./Forecast.jsx";
+import { forecastDefaults } from "./engine.mjs";
 import Scenarios from "./Scenarios.jsx";
 import Diagnostics from "./Diagnostics.jsx";
 import { runId } from "./scenarios.mjs";
@@ -831,6 +833,7 @@ function report(r, data, source, kind) {
 }
 const demoData = prepare(sample);
 function App({ h }) {
+  const [f, F] = state(forecastDefaults);
   const [archive, D] = state(demoData),
     [source, S] = state("Synthetic"),
     [c, C] = state({ ...initial, date: archive.dates.at(-1) }),
@@ -850,6 +853,7 @@ function App({ h }) {
     const next = prepare(rows);
     solve(h, next, config);
     D(next);
+    F(forecastDefaults);
     C(config);
     S(name);
     E("");
@@ -859,6 +863,7 @@ function App({ h }) {
   function load(rows, name) {
     const d = prepare(rows);
     D(d);
+    F(forecastDefaults);
     S(name);
     C({
       ...initial,
@@ -979,7 +984,7 @@ function App({ h }) {
           current membership against expected holdings.
         </div>
       )}
-      <main className={[4, 7].includes(tab) ? "trade-layout" : ""}>
+      <main className={[4, 7, 8].includes(tab) ? "trade-layout" : ""}>
         <article>
           <div className="tabs">
             {[
@@ -991,6 +996,7 @@ function App({ h }) {
               "Frontier",
               "Sensitivity",
               "Scenarios",
+              f.enabled ? "Forecast • On" : "Forecast",
             ].map((t, i) => (
               <button
                 key={t}
@@ -1032,7 +1038,14 @@ function App({ h }) {
               )}
             </section>
           ) : null}
-          {tab === 7 ? (
+          {tab === 8 ? (
+            <Forecast
+              {...{ h, r, f, save }}
+              set={F}
+              date={c.date}
+              id={r ? runId(data, c) : null}
+            />
+          ) : tab === 7 ? (
             <Scenarios
               {...{ h, archive, data, c, r, source, restore }}
               set={C}
