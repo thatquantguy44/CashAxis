@@ -4,6 +4,8 @@
 
 ## Decision and scope
 
+The confirmed target audiences for the three publications are **cash managers, platform teams, and validators**.
+
 Publish three separately usable Markdown documents under docs/model/ with a shared evidence ledger. This package scopes that future writing. The reference is the [tested build](https://github.com/thatquantguy44/CashAxis/tree/f604978a8e4e7f20f9c85b1d5af76f0ea330c1ea) and its [synthetic browser capture](evidence/instance.json). The current branch adds planning and evidence only after that build. No live data, performance claims, trading authorization or regulatory certification.
 
 ## Requirements
@@ -11,9 +13,9 @@ Publish three separately usable Markdown documents under docs/model/ with a shar
 | ID | Observable behavior |
 | --- | --- |
 | R01 | Each quantitative, operational and UI claim has a stable claim ID, document and section, claim text, type, immutable commit path and symbol or control, input or test, expected result with units and tolerance, observed evidence, owner and review date. |
-| R02 | White-Paper.md enables an independent quant to derive the transformation order, solver formulations and local prices and reproduce the cases below. |
-| R03 | Business-Guide.md enables a portfolio lead to compare allocations, challenge assumptions and record proceed, revise or escalate decisions. |
-| R04 | How-To.md takes a new operator from offline startup to validated export and recovery with exact visible labels. |
+| R02 | White-Paper.md uses graduate-level mathematical rigor and enables an independent validator to derive the transformation order, solver formulations and local prices and reproduce the cases below. |
+| R03 | Business-Guide.md provides business-oriented interpretation and enables a cash manager to compare allocations, challenge assumptions and record proceed, revise or escalate decisions. |
+| R04 | How-To.md provides step-by-step procedural instructions for cash managers and platform teams from offline startup to validated export and recovery with exact visible labels. |
 | R05 | Independent readers challenge claims against code and the pinned application before release. Recheck on model, UI, dependency, fixture or artifact changes. |
 
 ## Data and interfaces
@@ -62,9 +64,9 @@ Use synthetic exports only. Pin the delivered HTML SHA-256 and commit alongside 
 | ID | Requirements | Reproducible check and expected result |
 | --- | --- | --- |
 | AC01 | R01 | Audit all claims in both directions. No orphan claims, inaccessible anchors or unclassified policy statements. |
-| AC02 | R02 | Independent reviewer reproduces the demo and derives yield 1.5% and slope −1/30 yield percentage points per percentage point of daily liquidity at 45% in the two-fund raw-yield LP (research.test.mjs, LP sensitivity and objective bridge). Reconcile MIP and QP objectives and no displayed duals. |
-| AC03 | R03 | Lead explains the two yields, zero local change and the infeasible solver status at the 65% daily floor under these synthetic LP constraints. Record one escalation and one accepted simulation. |
-| AC04 | R04 | A fresh reader completes each workflow offline without verbal help, reproduces the shared example and baseline JSON replay in Node per handoff and recovers from each failure. |
+| AC02 | R02 | Independent reviewer checks notation, assumptions and derivations at graduate level, reproduces the demo and derives yield 1.5% and slope −1/30 yield percentage points per percentage point of daily liquidity at 45% in the two-fund raw-yield LP (research.test.mjs, LP sensitivity and objective bridge). Reconcile MIP and QP objectives and no displayed duals. |
+| AC03 | R03 | Cash manager explains in business terms the two yields, zero local change and the infeasible solver status at the 65% daily floor under these synthetic LP constraints. Record one escalation and one accepted simulation. |
+| AC04 | R04 | A fresh reader follows the numbered instructions and completes each workflow offline without verbal help, reproduces the shared example and baseline JSON replay in Node per handoff and recovers from each failure. |
 | AC05 | R05 | Independently review all three drafts and the ledger. Detect a deliberately stale label and altered number in a disposable copy. Resolve material findings before release. |
 
 ## Rollout and open decisions

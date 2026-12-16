@@ -4,7 +4,7 @@
 
 ## Current state and next action
 
-Scope ready. Model owner starts T01 with the captured synthetic LP run at f604978a8e4e7f20f9c85b1d5af76f0ea330c1ea. Writing and final validation remain open.
+The confirmed audiences are cash managers, platform teams, and validators. The White Paper requires graduate-level mathematical rigor, the Business Guide focuses on business interpretation, and the User Guide gives step-by-step instructions. Model owner starts T01 with the captured synthetic LP run at f604978a8e4e7f20f9c85b1d5af76f0ea330c1ea. Writing and final validation remain open.
 
 ## Environment and ownership
 

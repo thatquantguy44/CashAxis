@@ -4,7 +4,7 @@
 
 ## Delivery state
 
-Scope and baseline capture available. Full documents remain planned.
+Scope and baseline capture available. Write for cash managers, platform teams, and validators. Full documents remain planned.
 
 ## Work breakdown
 
@@ -14,9 +14,9 @@ Scope and baseline capture available. Full documents remain planned.
 
 ### M2 · Parallel writing
 
-- [ ] T02 [P1] · Quant author after T01 writes White-Paper.md and checks E01–E03. AC02
-- [ ] T03 [P1] · Portfolio lead after T01 writes Business-Guide.md and decision examples. AC03
-- [ ] T04 [P1] · Product author after T01 writes How-To.md and records E04 walkthrough evidence. AC04
+- [ ] T02 [P1] · Quant author after T01 writes graduate-level mathematical derivations for White-Paper.md and checks E01–E03. AC02
+- [ ] T03 [P1] · Portfolio lead after T01 writes business interpretations for Business-Guide.md and decision examples. AC03
+- [ ] T04 [P1] · Product author after T01 writes step-by-step instructions for How-To.md and records E04 walkthrough evidence. AC04
 
 ### M3 · Independent validation
 
