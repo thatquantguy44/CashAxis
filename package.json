@@ -8,7 +8,9 @@
   },
   "scripts": {
     "build": "node build.mjs",
-    "test": "node --test test.mjs",
-    "verify:pins": "node verify-pins.mjs"
+    "test": "npm run spec:check && node --test test.mjs scripts/specs.test.mjs",
+    "verify:pins": "node verify-pins.mjs",
+    "spec:new": "node scripts/specs.mjs new",
+    "spec:check": "node scripts/specs.mjs check"
   }
 }

@@ -36,3 +36,7 @@ Compute each feature over the last N panel dates ending at the cutoff. Change is
 Maximize score dot weights over nonnegative fully invested allocations with a per-fund cap, weighted liquidity floors and a weighted maturity ceiling. Constraints always use snapshots. MIP links each position to a binary selection bounded by minimum and cap, and limits count. QP subtracts lambda times sum of squares, a concentration penalty, independent of return covariance. No MIQP. The displayed LP file uses equivalent minimization. Only optimal status passes, followed by budget, bounds, mandate and objective checks. Solver time limit is 8 seconds. Small portfolios are intended as solves are synchronous.
 
 The historical mix uses fixed selected weights. No realized return simulation, transaction costs, eligibility or redemption modeling, or regulatory determination. Equal weight is unconstrained. Dollar targets are indicative and displayed rounded. Input values and limits are illustrative.
+
+## Specifications
+
+Start with the [specification standard](specs/README.md). The initial build has a [specification](specs/0001-initial-build/spec.md), [tasks](specs/0001-initial-build/tasks.md), [roadmap](specs/0001-initial-build/roadmap.md) and [handoff](specs/0001-initial-build/handoff.md). Generate a new package with `npm run spec:new -- 0002-example-change "Example change"`. Replace the prompts, then run `npm run spec:check`.

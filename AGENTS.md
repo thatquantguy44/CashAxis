@@ -17,3 +17,14 @@ Read the relevant local instructions for the task. These resources are developme
 - Preserve as-of filtering, explicit units, complete rolling windows and cross-sectional normalization. Never silently relax a constraint or report an infeasible result as an allocation.
 - For model changes include an independently calculable test case and a failure case. Cover LP, MIP and convex QP where affected.
 - Use Node 24. Run `npm ci`, `npm test` and `npm run build`. For UI changes, check dist/index.html with synthetic data and exercise the affected controls and exports. Keep private input data out of commits.
+
+## Specification contract
+
+For every new CashAxis spec, follow [the specification standard](specs/README.md). Before implementation, run `npm run spec:new -- NNNN-lowercase-slug "Title"` with an unused four-digit ID. Use the four linked [templates](specs/_template/) and [initial build](specs/0001-initial-build/spec.md) as the example. Keep the package together through review and handoff.
+
+- [spec.md](specs/_template/spec.md) defines the decision, scope, requirements and measurable acceptance.
+- [tasks.md](specs/_template/tasks.md) tracks owners, dependencies, checks and evidence.
+- [roadmap.md](specs/_template/roadmap.md) defines milestones, risks and release boundaries.
+- [handoff.md](specs/_template/handoff.md) records the tested revision, next action, limitations and recovery.
+
+Keep all required sections, link R/AC/T/M identifiers and update the same package as work advances. Run `npm run spec:check` and `npm test` before delivery. When using the pinned design workflow, incorporate its conclusions into this package. Supplemental review artifacts may live under the spec's evidence directory.
