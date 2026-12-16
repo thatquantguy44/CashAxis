@@ -18,6 +18,12 @@ export const ops = [
   "Volatility",
   "Minimum",
   "Maximum",
+  "EWMA",
+  "Rolling Z",
+  "Percentile",
+  "Persistence",
+  "Deterioration",
+  "Stability",
 ];
 export const factor = (key, weight = 1) => ({
   key,
@@ -94,7 +100,7 @@ function check(ok, msg) {
 export function prepare(rows) {
   check(rows.length, "No observations.");
   const keys = Object.keys(rows[0]).filter(
-    (k) => !["date", "fund"].includes(k),
+    (k) => !["date", "fund", "available_at", "revision"].includes(k),
   );
   check(
     ["yield", "daily", "weekly", "wam"].every((k) => keys.includes(k)),
@@ -104,7 +110,8 @@ export function prepare(rows) {
     keys.every((k) => /^[a-zA-Z][a-zA-Z0-9_]*$/.test(k)),
     "Use letters, digits and underscores for metric headers.",
   );
-  const dates = new Map();
+  const versions = [],
+    seen = new Set();
   for (const row of rows) {
     const { date, fund } = row;
     check(
@@ -116,9 +123,24 @@ export function prepare(rows) {
         new Date(date).toISOString().startsWith(date),
       "Invalid fund or ISO date.",
     );
-    if (!dates.has(date)) dates.set(date, new Map());
-    const day = dates.get(date);
-    check(!day.has(fund), "Duplicate fund on " + date + " • " + fund);
+    const available_at = row.available_at ?? date,
+      revision = Number(row.revision ?? 0);
+    check(
+      /^\d{4}-\d\d-\d\d(?:T\d\d:\d\d:\d\d(?:\.\d{3})?Z)?$/.test(available_at) &&
+        Number.isFinite(Date.parse(available_at)) &&
+        new Date(available_at)
+          .toISOString()
+          .startsWith(available_at.slice(0, 10)) &&
+        available_at >= date,
+      "Invalid availability • " + fund,
+    );
+    check(
+      /^\d+$/.test(row.revision ?? 0) && Number.isSafeInteger(revision),
+      "Invalid revision",
+    );
+    const id = JSON.stringify([fund, date, revision]);
+    check(!seen.has(id), "Duplicate fund revision • " + fund);
+    seen.add(id);
     const v = {};
     for (const k of keys) {
       check(
@@ -135,9 +157,56 @@ export function prepare(rows) {
         (v.expense ?? 0) >= 0,
       "Invalid liquidity, maturity or expense • " + fund,
     );
-    day.set(fund, v);
+    versions.push({ date, fund, available_at, revision, v });
   }
-  return { dates: [...dates.keys()].sort(), keys, at: dates };
+  const dates = [...new Set(versions.map((r) => r.date))].sort();
+  const raw = {
+    dates,
+    keys,
+    versions,
+    versioned: rows.some((r) => r.available_at != null || r.revision != null),
+  };
+  return { ...raw, at: asOf(raw, dates.at(-1)).at };
+}
+// Replay by UTC close. Only released versions leave this boundary.
+export function asOf(data, cutoff) {
+  if (data.cutoff === cutoff) return data;
+  check(
+    /^\d{4}-\d\d-\d\d$/.test(cutoff) &&
+      Number.isFinite(Date.parse(cutoff)) &&
+      new Date(cutoff).toISOString().startsWith(cutoff) &&
+      (!data.cutoff || cutoff < data.cutoff),
+    "Invalid cutoff",
+  );
+  const versions = data.versions.filter(
+    (r) => r.available_at.slice(0, 10) <= cutoff,
+  );
+  const dates = [...new Set(versions.map((r) => r.date))].sort();
+  const latest = new Map(dates.map((d) => [d, new Map()]));
+  for (const r of versions) {
+    const day = latest.get(r.date);
+    if (!day.has(r.fund) || day.get(r.fund).revision < r.revision)
+      day.set(r.fund, r);
+  }
+  const at = new Map(),
+    observations = [];
+  for (const [d, day] of latest) {
+    const m = new Map();
+    for (const { date, fund, revision, available_at, v } of day.values()) {
+      m.set(fund, v);
+      observations.push({ date, fund, revision, available_at, ...v });
+    }
+    at.set(d, m);
+  }
+  return {
+    at,
+    dates,
+    versioned: data.versioned,
+    keys: data.keys,
+    versions,
+    observations,
+    cutoff,
+  };
 }
 const sum = (a) => a.reduce((x, y) => x + y, 0),
   mean = (a) => sum(a) / a.length;
@@ -145,7 +214,26 @@ const sd = (a) => {
   const m = mean(a);
   return Math.sqrt(mean(a.map((x) => (x - m) ** 2)));
 };
-export function feature(a, op) {
+export function feature(a, op, { halfLife = 5, ages } = {}) {
+  const last = a.at(-1);
+  if (op === "EWMA") {
+    check(
+      Number.isFinite(halfLife) && halfLife > 0,
+      "Positive half-life required",
+    );
+    const weights = a.map(
+      (_, i) => 2 ** -((ages?.[i] ?? a.length - 1 - i) / halfLife),
+    );
+    return sum(a.map((v, i) => v * weights[i])) / sum(weights);
+  }
+  if (op === "Rolling Z") return sd(a) <= 1e-12 ? 0 : (last - mean(a)) / sd(a);
+  if (op === "Percentile")
+    return 100 * mean(a.map((x) => (x < last ? 1 : x === last ? 0.5 : 0)));
+  if (op === "Persistence")
+    return 100 * mean(a.slice(1).map((v, i) => Number(v >= a[i])));
+  if (op === "Deterioration") return Math.max(0, a[0] - last);
+  if (op === "Stability") return -sd(a);
+
   return op === "Change"
     ? a.at(-1) - a[0]
     : op === "Mean"
@@ -160,6 +248,7 @@ export function feature(a, op) {
 }
 export function score(data, c) {
   const { date, factors } = c;
+  data = asOf(data, date);
   check(data.at.has(date), "Select an observation date.");
   check(
     factors.length &&
@@ -192,23 +281,50 @@ export function score(data, c) {
         f.key +
         ".",
     );
-    const raw = rows.map((r) =>
-      feature(
-        calendar.slice(-n).map((d) => {
-          const x = data.at.get(d).get(r.fund);
-          check(x, "Incomplete window • " + r.fund + " • " + d);
-          return x[f.key];
-        }),
-        f.op,
-      ),
+    check(!f.benchmark || data.keys.includes(f.benchmark), "Unknown benchmark");
+    const required = n === 1 ? 1 : (f.minObs ?? n);
+    check(
+      Number.isInteger(required) && required >= Math.min(2, n) && required <= n,
+      "Invalid minimum observations",
     );
+    const counts = [];
+    const raw = rows.map((r) => {
+      const values = [],
+        ages = [],
+        missing = [];
+      calendar.slice(-n).forEach((d, i) => {
+        const x = data.at.get(d).get(r.fund);
+        if (x) {
+          values.push(x[f.key] - (f.benchmark ? x[f.benchmark] : 0));
+          ages.push(n - i - 1);
+        } else missing.push(d);
+      });
+      check(
+        values.length >= required,
+        "Incomplete window • " +
+          r.fund +
+          " • " +
+          missing[0] +
+          " • " +
+          values.length +
+          "/" +
+          n,
+      );
+      counts.push(values.length);
+      return feature(values, f.op, { halfLife: f.halfLife, ages });
+    });
     const m = mean(raw),
       s = sd(raw);
     rows.forEach((r, i) => {
       const value = f.z ? (s <= 1e-12 ? 0 : (raw[i] - m) / s) : raw[i];
       const contribution = (value * f.dir * f.weight) / total;
       check(Number.isFinite(contribution), "Invalid scaling.");
-      r.parts.push({ raw: raw[i], value, contribution });
+      r.parts.push({
+        observations: counts[i],
+        raw: raw[i],
+        value,
+        contribution,
+      });
       r.score += contribution;
     });
   }
@@ -317,7 +433,23 @@ export function solve(h, data, c) {
               : "")
         : "No optimal solution • HiGHS status " + status,
     );
-    const vals = model.getSolution().colValue;
+    const solution = model.getSolution(),
+      vals = solution.colValue;
+    const prices = {};
+    if (!mip && !qp) {
+      solution.rowDual.forEach((dual, i) => {
+        const name = model.getRowName(i);
+        if (name) prices[name] = -dual / (name === "turnover" ? 100 : 1);
+      });
+      prices.cap = 0;
+      solution.colDual.forEach((dual, i) => {
+        if (
+          /^x\d+$/.test(model.getColName(i)) &&
+          Math.abs(vals[i] - c.cap / 100) < 1e-7
+        )
+          prices.cap += Math.max(0, -dual) / 100;
+      });
+    }
     const x = new Map(Array.from(vals, (v, i) => [model.getColName(i), v]));
     const eps = 1e-6;
     rows.forEach((r, i) => {
@@ -390,6 +522,7 @@ export function solve(h, data, c) {
       schema: "cashaxis/1",
       status: "Optimal",
       solver: "HiGHS",
+      prices: mip || qp ? null : prices,
       config: c,
       mandates: mandateResult,
       rebalance,

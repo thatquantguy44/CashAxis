@@ -1,3 +1,4 @@
+import Research from "./Research.jsx";
 import MandatePanel from "./MandatePanel.jsx";
 import TradePanel from "./TradePanel.jsx";
 import React, { useState as state, useMemo } from "react";
@@ -6,6 +7,7 @@ import Papa from "papaparse";
 import {
   demo,
   prepare,
+  asOf,
   initial,
   solve,
   label,
@@ -167,12 +169,43 @@ function Panel({ c, set, keys }) {
               onChange={(op) => update(i, { op })}
             />
           </div>
+          <label>
+            Subtract benchmark
+            <select
+              aria-label="Subtract benchmark"
+              value={f.benchmark || ""}
+              onChange={(e) => update(i, { benchmark: e.target.value })}
+            >
+              <option value="">None</option>
+              {keys.map((k) => (
+                <option key={k} value={k}>
+                  {label(k)}
+                </option>
+              ))}
+            </select>
+          </label>
           {f.op !== "Snapshot" && (
-            <Num
-              name="Trailing observations"
-              v={f.window}
-              set={(window) => update(i, { window })}
-            />
+            <>
+              <Num
+                name="Minimum observations"
+                v={f.minObs ?? f.window}
+                set={(minObs) =>
+                  update(i, { minObs: minObs === "" ? undefined : minObs })
+                }
+              />
+              {f.op === "EWMA" && (
+                <Num
+                  name="Half-life · sessions"
+                  v={f.halfLife ?? 5}
+                  set={(halfLife) => update(i, { halfLife })}
+                />
+              )}
+              <Num
+                name="Trailing observations"
+                v={f.window}
+                set={(window) => update(i, { window })}
+              />
+            </>
           )}
         </div>
       ))}
@@ -457,7 +490,7 @@ function Results({ r, data, tab }) {
                     <tr key={t.fund}>
                       <td>{t.fund}</td>
                       {t.parts.map((p, i) => (
-                        <td key={i}>
+                        <td key={i} title={p.observations + " observations"}>
                           {fixed(p.raw, 3)} /{" "}
                           <span
                             className={p.contribution < 0 ? "red" : "green"}
@@ -554,11 +587,17 @@ function report(r, data, source, kind) {
         {
           ...r,
           source,
-          observations: data.dates
-            .filter((d) => d <= r.config.date)
-            .flatMap((date) =>
-              [...data.at.get(date)].map(([fund, v]) => ({ date, fund, ...v })),
-            ),
+          observations: data.versioned
+            ? data.observations
+            : data.dates
+                .filter((d) => d <= r.config.date)
+                .flatMap((date) =>
+                  [...data.at.get(date)].map(([fund, v]) => ({
+                    date,
+                    fund,
+                    ...v,
+                  })),
+                ),
         },
         null,
         2,
@@ -671,7 +710,12 @@ function report(r, data, source, kind) {
           label(f.key),
           f.dir === 1 ? "Higher" : "Lower",
           f.z ? "Z" : "Raw",
-          f.op + (f.op === "Snapshot" ? "" : " " + f.window),
+          f.op +
+            (f.op === "Snapshot"
+              ? ""
+              : " " + f.window + " min " + (f.minObs ?? f.window)) +
+            (f.op === "EWMA" ? " half-life " + (f.halfLife ?? 5) : "") +
+            (f.benchmark ? " vs " + f.benchmark : ""),
           f.weight,
         ]),
       ) +
@@ -744,12 +788,13 @@ function report(r, data, source, kind) {
 }
 const demoData = prepare(sample);
 function App({ h }) {
-  const [data, D] = state(demoData),
+  const [archive, D] = state(demoData),
     [source, S] = state("Synthetic"),
-    [c, C] = state({ ...initial, date: data.dates.at(-1) }),
+    [c, C] = state({ ...initial, date: archive.dates.at(-1) }),
     [tab, T] = state(0),
     [err, E] = state(""),
     [help, B] = state(false);
+  const data = useMemo(() => asOf(archive, c.date), [archive, c.date]);
   const { r, error } = useMemo(() => {
     try {
       return { r: solve(h, data, c) };
@@ -812,17 +857,25 @@ function App({ h }) {
           </button>{" "}
           <button onClick={() => load(sample, "Synthetic")}>Load demo</button>
           <p>
-            One row per date and fund. Required columns are date (YYYY-MM-DD),
-            fund, yield, daily, weekly and wam. Use percentage points (4.25
-            means 4.25%) and days. Add numeric fields such as expense, wal, aum
-            or flow. Import resets the model. Include only observations known on
-            each date.
+            One row per date, fund and integer revision (default 0). Required
+            columns are date (YYYY-MM-DD), fund, yield, daily, weekly and wam.
+            Use percentage points (4.25 means 4.25%) and days. Add numeric
+            fields such as expense, wal, aum or flow. Import resets the model.
+            Optional available_at accepts YYYY-MM-DD or UTC timestamps with
+            seconds ending in Z. Default is observation day. Highest revision
+            known at selected UTC close wins. Only published funds enter the
+            current universe.
           </p>
           <p>
             Rolling windows include the selected observation. Change is last
             minus first. Volatility uses population standard deviation. Use the
             direction and scale buttons to toggle each factor. Equal weight is a
-            reference without constraints. Calculations run locally.
+            reference without constraints. A benchmark subtracts a same-row
+            field in matching units. Minimum observations defaults to the full
+            window. Rolling Z uses fund history. Percentile uses midranks.
+            Persistence counts nondeclining steps (%), deterioration is a
+            positive drop and stability is negative volatility. Calculations run
+            locally.
           </p>
         </section>
       )}
@@ -833,7 +886,7 @@ function App({ h }) {
         <Menu
           title="As of"
           value={c.date}
-          options={[...data.dates].reverse()}
+          options={[...archive.dates].reverse()}
           onChange={(date) => {
             if (
               c.rebalance &&
@@ -851,7 +904,7 @@ function App({ h }) {
           }}
         />
         <span className="sub">
-          {data.at.get(c.date).size} funds · {data.dates.indexOf(c.date) + 1}{" "}
+          {data.at.get(c.date)?.size ?? 0} funds · {data.dates.length}{" "}
           observations
         </span>
         <div className="right" />
@@ -865,6 +918,13 @@ function App({ h }) {
           </button>
         ))}
       </nav>
+      {archive.versioned && (
+        <div className="costline">
+          UTC close · {data.observations.length} released fund-days ·{" "}
+          {data.versions.length - data.observations.length} superseded · Check
+          current membership against expected holdings.
+        </div>
+      )}
       <main className={tab === 4 ? "trade-layout" : ""}>
         <article>
           <div className="tabs">
@@ -874,6 +934,8 @@ function App({ h }) {
               "Diagnostics",
               "Mandates",
               "Trading",
+              "Frontier",
+              "Sensitivity",
             ].map((t, i) => (
               <button
                 key={t}
@@ -910,7 +972,11 @@ function App({ h }) {
               )}
             </section>
           ) : null}
-          {tab === 3 ? (
+          {!data.at.has(c.date) ? null : tab >= 5 ? (
+            r && (
+              <Research key={tab} {...{ h, data, r, tab, save, csv, source }} />
+            )
+          ) : tab === 3 ? (
             <MandatePanel c={c} set={C} data={data} r={r} />
           ) : tab === 4 ? (
             <TradePanel key={c.date} c={c} set={C} data={data} r={r} />

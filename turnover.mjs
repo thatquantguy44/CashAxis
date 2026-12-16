@@ -161,7 +161,9 @@ export function turnover(rows, c) {
       legs.push(flowUsd >= 0 ? sell : buy);
     });
     // Sales are the smaller leg on inflows. Purchases are smaller on withdrawals.
-    constraints.push(" " + legs.join(" + ") + " <= " + maxTurnoverPct / 100);
+    constraints.push(
+      " turnover: " + legs.join(" + ") + " <= " + maxTurnoverPct / 100,
+    );
   }
   function evaluate() {
     // Reconstruct the minimum feasible gross legs even if zero fees leave them tied.
