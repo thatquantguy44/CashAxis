@@ -1,10 +1,10 @@
 # Model Validation and Governance Report
 
-**Review edition 02 · CashAxis model 0009, 0010 and 0012 · Technical validation 2026-12-16**
+**Review edition 03 · CashAxis model 0009–0012 · Technical validation 2026-12-16**
 
-Model revision [dee0d3acd0f7b2794eeaab95046e60a91ec4e503](https://github.com/thatquantguy44/CashAxis/tree/dee0d3acd0f7b2794eeaab95046e60a91ec4e503)
+Model revision [780e9a263d366ce1fc04c20370b645302f7d29f3](https://github.com/thatquantguy44/CashAxis/tree/780e9a263d366ce1fc04c20370b645302f7d29f3)
 
-Offline HTML SHA-256 `d4f05c8a8e24507156dcf7316e97b3f11b8450f0ffce4bf2d547aa2a45437fc1`
+Offline HTML SHA-256 `86a0ddaab5744a872bab11d17ab827b5dcac0578a515535659720d2b9d46ee9e`
 
 [Claims ledger](claims.csv) · [Publication index](README.md)
 
@@ -144,3 +144,17 @@ The ratio of the larger of final capital and the opening fund value to the trade
 ### Residual risks
 
 Diagnostic searches are limited to 256 solver requests and a 15-second inter-solve budget by default. Inspect any incomplete result. A scenario fingerprint can detect an accidental mismatch but cannot establish authenticity. Calendar offsets, approved lists and group membership remain operator inputs. Retain the versioned build and independent policy checks alongside exported decisions.
+
+## Challenge settlement timing and isolation
+
+**V07 · Independent arithmetic.** Start on Friday, January 2, 2026 with USD 100 invested, USD 20 cash and a Monday USD 100 payment. At T+1 exactly USD 80 must be sold Friday to maximize invested days. The remaining USD 20 stays invested. Cash and pending proceeds are USD 20 and USD 80 through Sunday, then both fall to zero Monday. An extra day of lag, Monday holiday or missed Friday cutoff prevents funding. This is a synthetic test calendar.
+
+### Acceptance checks
+
+- Reconstruct each closing balance. Cash plus pending plus invested must equal opening wealth plus cumulative stressed net inflows within USD 0.01. A reserve changes the constraint only. Terminal pending must be zero within the same tolerance.
+- Check monthly anchors across February and weekly floors. Reject malformed dates, out-of-horizon event starts and an active rebalance. Withhold the planned path on infeasibility.
+- Compare snapshot JSON before activation, during a failed plan and after deactivation. Exercise LP, MIP and QP snapshots. The additional solve is continuous in all cases.
+
+### Residual risk
+
+This timing abstraction assumes divisible pro rata orders, immediate purchase debits, common settlement, static weights and end-of-day netting. It omits intraday sequencing, fund-specific gates, changing returns, transaction costs and outstanding orders. The desk owns the calendar. Revalidate clock conventions, objective units, conservation and toggle isolation after any change. Independent release approval remains pending.

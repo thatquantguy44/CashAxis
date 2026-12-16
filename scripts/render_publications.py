@@ -53,7 +53,7 @@ with sync_playwright() as pw:
             continue
         raw = src.read_text()
         for target in ["claims.csv","README.md"]:
-            raw = raw.replace("]("+target+")","](https://github.com/thatquantguy44/CashAxis/blob/spec0009-0010-0012/docs/model/"+target+")")
+            raw = raw.replace("]("+target+")","](https://github.com/thatquantguy44/CashAxis/blob/spec0011/docs/model/"+target+")")
         title = html.escape(raw.splitlines()[0][2:].removeprefix('CashAxis '))
         heads = re.findall(r'^## (.*)$', raw, re.M)
         toc = ''.join(f'<div class="toc"><span>{html.escape(h)}</span><b>{j:02}</b></div>' for j,h in enumerate(heads,2))
@@ -66,7 +66,7 @@ with sync_playwright() as pw:
             doc += f"""<article class="{'cover' if j==1 else 'page'}">
             <header><span>CASHAXIS &nbsp; / &nbsp; MMF</span><span>{title.upper()}</span></header>
             <main>{content}</main>
-            <footer><span>REVIEW EDITION &nbsp; 02 &nbsp; / &nbsp; SYNTHETIC DATA</span><span>{j:02} &nbsp; / &nbsp; {len(chunks):02}</span></footer></article>"""
+            <footer><span>REVIEW EDITION &nbsp; 03 &nbsp; / &nbsp; SYNTHETIC DATA</span><span>{j:02} &nbsp; / &nbsp; {len(chunks):02}</span></footer></article>"""
         tmp = ROOT / '.publication-print.html'
         try:
             tmp.write_text(doc)

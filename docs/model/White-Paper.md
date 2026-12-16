@@ -1,10 +1,10 @@
 # CashAxis White Paper
 
-**Review edition 02 · CashAxis model 0009, 0010 and 0012 · Technical validation 2026-12-16**
+**Review edition 03 · CashAxis model 0009–0012 · Technical validation 2026-12-16**
 
-Model revision [dee0d3acd0f7b2794eeaab95046e60a91ec4e503](https://github.com/thatquantguy44/CashAxis/tree/dee0d3acd0f7b2794eeaab95046e60a91ec4e503)
+Model revision [780e9a263d366ce1fc04c20370b645302f7d29f3](https://github.com/thatquantguy44/CashAxis/tree/780e9a263d366ce1fc04c20370b645302f7d29f3)
 
-Offline HTML SHA-256 `d4f05c8a8e24507156dcf7316e97b3f11b8450f0ffce4bf2d547aa2a45437fc1`
+Offline HTML SHA-256 `86a0ddaab5744a872bab11d17ab827b5dcac0578a515535659720d2b9d46ee9e`
 
 [Claims ledger](claims.csv) · [Publication index](README.md)
 
@@ -177,3 +177,21 @@ MIP is required for minimum tickets, minimum positions, dollar increments and sh
 ### Replay
 
 The scenario run ID fingerprints the effective dated observations and model configuration. Re-solving an identical input requires the same model build for a controlled comparison. Compare the HTML checksum separately. Account names, mandate labels and version numbers organize the records and do not authenticate them.
+
+## Optimize liquidity over a fixed basket
+
+**W09 · Conditional timing LP.** Freeze the optimal snapshot weights $w$ and treat the target as settled. For each calendar date $t$, choose nonnegative basket purchases $b_t$ and sales $s_t$. End-of-day principal $x_t$ gives fund exposure $w_i x_t$. Start with $x_0=A$ and incremental cash $k_0=C$. With no active sleeve at zero, normalized weight tests apply only for $x_t>0$.
+
+$$\max\sum_{t=1}^T [x_t-0.001(b_t+s_t)]$$
+
+This objective measures dollar-days with a turnover deduction in day units. It assumes a positive value of deployment and estimates no interest. The same continuous timing problem follows LP, MIP or convex QP selection.
+
+Let $u_t,v_t$ be subscriptions and redemptions, $h,g$ fractional stresses and $\tau(j)$ the common sale settlement date. Then
+
+$$x_t=x_{t-1}+b_t-s_t,\quad x_t\geq 0,$$
+
+$$k_t=k_{t-1}+(1-h)u_t-(1+g)v_t+\sum_{\tau(j)=t}s_j-b_t\geq R_t.$$
+
+$R_t$ is the maximum applicable floor. Closures prohibit trades and settlement. A missed cutoff prohibits first-day orders. Exclude sales settling beyond $T$. Pending proceeds equal $\sum_{j\leq t<\tau(j)}s_j$ and earn no deployment credit.
+
+A same-day offset reduces the objective through turnover. With positive lag it also ties up cash. Removing the common amount preserves invested principal and weakly improves interim liquidity. This justifies the post-solve rejection of material simultaneous legs.

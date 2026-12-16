@@ -1,10 +1,10 @@
 # CashAxis Business Guide
 
-**Review edition 02 · CashAxis model 0009, 0010 and 0012 · Technical validation 2026-12-16**
+**Review edition 03 · CashAxis model 0009–0012 · Technical validation 2026-12-16**
 
-Model revision [dee0d3acd0f7b2794eeaab95046e60a91ec4e503](https://github.com/thatquantguy44/CashAxis/tree/dee0d3acd0f7b2794eeaab95046e60a91ec4e503)
+Model revision [780e9a263d366ce1fc04c20370b645302f7d29f3](https://github.com/thatquantguy44/CashAxis/tree/780e9a263d366ce1fc04c20370b645302f7d29f3)
 
-Offline HTML SHA-256 `d4f05c8a8e24507156dcf7316e97b3f11b8450f0ffce4bf2d547aa2a45437fc1`
+Offline HTML SHA-256 `86a0ddaab5744a872bab11d17ab827b5dcac0578a515535659720d2b9d46ee9e`
 
 [Claims ledger](claims.csv) · [Publication index](README.md)
 
@@ -104,7 +104,7 @@ Record the decision date, build checksum, data owner, expected and actual univer
 
 Keep baseline JSON and the relevant Research JSON together. Add the trade export when positions were supplied. Treat the files as confidential when they contain real holdings. Escalate unexplained differences to the validator before operational use.
 
-Evidence for B01–B06 is indexed in the claims ledger. All decisions here are illustrative.
+Evidence for B01–B07 is indexed in the claims ledger. All decisions here are illustrative.
 
 ## Fund a withdrawal and compare the alternatives
 
@@ -128,3 +128,17 @@ Retain the USD 20 case as a candidate conditional on confirmation of settlement 
 Save the alternatives under the same account, mandate and scenario name. Label the chosen baseline explicitly in Compare A. The last save becomes A, so confirm the order before interpreting B minus A. Match cutoff, holdings, units, model checksum and policy assumptions. If an input differs, name that difference in the decision record. Use a scenario export for restoration and keep the allocation and settlement reports as supporting evidence.
 
 Store sensitive records only on an approved device. Local storage is unencrypted, and account labels provide no access separation. Prefer session-only use when the workstation is shared.
+
+## Decide when cash must be raised
+
+**B07 · Start from settled positions.** The forecast assumes the desk already holds the recommended allocation. Confirm that assumption and enter only cash held outside the basket. A pending rebalance must be reconciled separately. Fund daily liquidity percentages and spendable desk cash measure different things.
+
+Suppose USD 100 is due tomorrow and there is USD 20 available today. With a one-business-day settlement lag and two consecutive dealing days, the desk needs to redeem USD 80 today. A missed cutoff leaves a USD 80 funding gap tomorrow even if the fund reports ample liquidity.
+
+### Read the two paths
+
+- **No trade** tracks cash without fund orders. **Gap** measures the deficit relative to the required closing balance. A recurring deficit can reflect the same unpaid need. Do not add daily gaps together.
+- **Pending** tracks principal already sold. Of sale proceeds, only **Received** is spendable. **Cash** shows the planned closing balance after payments and purchases.
+- **Infeasible** means no permitted timing covers all floors. Escalate the first no-trade gap for investigation. Check another funding source or a documented change to payment timing before rerunning.
+
+Repeat with a haircut on expected receipts and a buffer on payments. A reserve raises the required balance on the specified date. A payment reduces cash permanently. Verify common settlement terms, holidays and intraday payment timing with operations before relying on a result.

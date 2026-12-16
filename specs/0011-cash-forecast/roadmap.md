@@ -10,7 +10,7 @@ Establish deterministic flows and constraints before wiring opt-in controls and 
 
 | ID | Work and dependencies | Exit evidence | State |
 | --- | --- | --- | --- |
-| M1 | T01 · Snapshot optimal | Arithmetic and offline toggle checks | Planned |
+| M1 | T01 · Snapshot optimal | Arithmetic and offline toggle checks | Complete |
 
 ## Dependencies and risks
 

@@ -1,4 +1,4 @@
-# CashAxis publications · Review edition 02
+# CashAxis publications · Review edition 03
 
 CashAxis is an institutional support platform for money market fund portfolio construction and decision support. These review editions use synthetic observations. They provide no historical performance study, execution service or compliance certification.
 
@@ -11,12 +11,12 @@ CashAxis is an institutional support platform for money market fund portfolio co
 
 ## Reference and evidence
 
-Model version 0009, 0010 and 0012 uses [dee0d3acd0f7b2794eeaab95046e60a91ec4e503](https://github.com/thatquantguy44/CashAxis/tree/dee0d3acd0f7b2794eeaab95046e60a91ec4e503). Technical checks were performed on 2026-12-16. The December 15 demo cutoff is a synthetic observation date. The edition uses the unchanged reference HTML. Run the full documentation tests from the tip of the branch.
+Model version 0009–0012 uses [780e9a263d366ce1fc04c20370b645302f7d29f3](https://github.com/thatquantguy44/CashAxis/tree/780e9a263d366ce1fc04c20370b645302f7d29f3). Technical checks were performed on 2026-12-16. The December 15 demo cutoff is a synthetic observation date. The edition uses the reference HTML for Spec 0011. Run the full documentation tests from the tip of the branch.
 
 - The [claim ledger](claims.csv) maps section IDs to source anchors, expected values and review owners. Read code anchors at the model revision. Supplemental tests, custody checks and publications live with this edition.
-- The [browser capture](../../specs/0012-advanced-trading/evidence/instance.json) describes the input configuration, observed portfolio, grid and sensitivity run. Follow the [Node cross-check](../../specs/0012-advanced-trading/evidence/replay.md).
+- The [browser capture](../../specs/0011-cash-forecast/evidence/instance.json) describes the input configuration, observed portfolio, grid and sensitivity run. Follow the [Node cross-check](../../specs/0011-cash-forecast/evidence/replay.md).
 - The [practice files](assets/) contain only synthetic data. The [capture log](captures.csv) identifies the fixture and highlighted control for each screenshot. Orange outlines are added for orientation. They do not change the model state.
-- The [review record](../../specs/0012-advanced-trading/evidence/technical-review.md) separates technical findings from outstanding institutional approvals.
+- The [review record](../../specs/0011-cash-forecast/evidence/technical-review.md) separates technical findings from outstanding institutional approvals.
 
 ## Reproduce from this branch
 

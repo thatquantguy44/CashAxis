@@ -9,7 +9,6 @@ Generated from [spec records](specs/README.md). Edit the source tasks and handof
 ## Open priorities
 
 - **P1** [0008/T05](specs/0008-model-documentation/tasks.md) · Release reviewers complete the unaided operator walkthrough and record model, validation and portfolio owner decisions on the four drafts. AC05
-- **P1** [0011/T01](specs/0011-cash-forecast/tasks.md) · Engineering after snapshot solve, implement and test the planner and update publication evidence · AC01
 
 ## Blocked
 
@@ -23,12 +22,6 @@ CashAxis is an institutional support platform. The confirmed audiences are cash 
 
 [Handoff](specs/0008-model-documentation/handoff.md) · [Tasks](specs/0008-model-documentation/tasks.md) · [Roadmap](specs/0008-model-documentation/roadmap.md)
 
-### [0011 · Optional cash forecasting and multi-period liquidity](specs/0011-cash-forecast/spec.md)
-
-Engineering owns M1 T01 on spec0011 from main 99dcde3. Refresh edition evidence after model verification.
-
-[Handoff](specs/0011-cash-forecast/handoff.md) · [Tasks](specs/0011-cash-forecast/tasks.md) · [Roadmap](specs/0011-cash-forecast/roadmap.md)
-
 ## Completed packages
 
 - [0001 · CashAxis initial build](specs/0001-initial-build/spec.md) · [Handoff](specs/0001-initial-build/handoff.md)
@@ -40,6 +33,7 @@ Engineering owns M1 T01 on spec0011 from main 99dcde3. Refresh edition evidence 
 - [0007 · Sensitivity, shadow prices and explainability](specs/0007-sensitivity/spec.md) · [Handoff](specs/0007-sensitivity/handoff.md)
 - [0009 · Portfolio and scenario management](specs/0009-portfolio-scenarios/spec.md) · [Handoff](specs/0009-portfolio-scenarios/handoff.md)
 - [0010 · Advanced mandates and constraint diagnostics](specs/0010-advanced-constraints/spec.md) · [Handoff](specs/0010-advanced-constraints/handoff.md)
+- [0011 · Optional cash forecasting and multi-period liquidity](specs/0011-cash-forecast/spec.md) · [Handoff](specs/0011-cash-forecast/handoff.md)
 - [0012 · Trading and cash raising](specs/0012-advanced-trading/spec.md) · [Handoff](specs/0012-advanced-trading/handoff.md)
 
-Source fingerprint `55c08eefb772dbb8` · See [commit history](https://github.com/thatquantguy44/CashAxis/commits/main/HANDOFF.md) for changes.
+Source fingerprint `9c15df2670249438` · See [commit history](https://github.com/thatquantguy44/CashAxis/commits/main/HANDOFF.md) for changes.

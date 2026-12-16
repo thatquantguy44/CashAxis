@@ -32,7 +32,7 @@ Present CashAxis as an institutional support platform. Write for cash managers, 
 | R01 | AC01 | T01 | docs/model/claims.csv and ledger review |
 | R02 | AC02 | T02 | White-Paper.md and analytical checks |
 | R03 | AC03 | T03 | Business-Guide.md B02 and B03 |
-| R04 | AC04 | T04 | How-To.md U01–U07 and four screenshots. Independent operator sign-off in T05. |
+| R04 | AC04 | T04 | How-To.md U01–U11 and eight screenshots. Independent operator sign-off in T05. |
 | R05 | AC05 | T05 | Technical review complete. Release approval outstanding. |
 | R06 | AC06 | T06 | Replication and validation report |
 | R07 | AC07 | T07 | Lifecycle tests and PDF review |

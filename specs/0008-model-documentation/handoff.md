@@ -12,7 +12,7 @@ Node 24, npm ci, Python Playwright and Chromium. Model owner maintains source re
 
 ## Reproduction and verification
 
-For the current second edition use the [integrated review](../0012-advanced-trading/evidence/technical-review.md) and [replay](../0012-advanced-trading/evidence/replay.md). The original first-edition instructions below use a separate checkout. GitHub access to CashAxis is required.
+For the current third edition use the [integrated review](../0011-cash-forecast/evidence/technical-review.md) and [replay](../0011-cash-forecast/evidence/replay.md). The original first-edition instructions below use a separate checkout. GitHub access to CashAxis is required.
 
 ```sh
 git clone https://github.com/thatquantguy44/CashAxis.git CashAxis-reference
@@ -45,4 +45,4 @@ The reference passed 68 Node tests and five offline suites. The capture is an ex
 
 If the checksum or results differ, retrieve the pinned HTML and rerun. The model owner resolves drift before rebaselining. Hold publication on unexplained differences.
 
-Publication impact — White Paper, Business Guide, User Guide, Validation Report — Establish the four versioned publications and require review with future engineering changes.
+Publication impact — White Paper, Business Guide, User Guide, Validation Report — Edition 03 adds a forecast walkthrough and refreshes source evidence across all four publications.

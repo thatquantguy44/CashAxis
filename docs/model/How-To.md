@@ -1,10 +1,10 @@
 # CashAxis How-To User Guide
 
-**Review edition 02 · CashAxis model 0009, 0010 and 0012 · Technical validation 2026-12-16**
+**Review edition 03 · CashAxis model 0009–0012 · Technical validation 2026-12-16**
 
-Model revision [dee0d3acd0f7b2794eeaab95046e60a91ec4e503](https://github.com/thatquantguy44/CashAxis/tree/dee0d3acd0f7b2794eeaab95046e60a91ec4e503)
+Model revision [780e9a263d366ce1fc04c20370b645302f7d29f3](https://github.com/thatquantguy44/CashAxis/tree/780e9a263d366ce1fc04c20370b645302f7d29f3)
 
-Offline HTML SHA-256 `d4f05c8a8e24507156dcf7316e97b3f11b8450f0ffce4bf2d547aa2a45437fc1`
+Offline HTML SHA-256 `86a0ddaab5744a872bab11d17ab827b5dcac0578a515535659720d2b9d46ee9e`
 
 [Claims ledger](claims.csv) · [Publication index](README.md)
 
@@ -122,7 +122,7 @@ Use this exact weight check for the pinned demo. Investigate mismatches before r
 | Silent change in eligible names | Compare publication dates and revisions to the expected roster. |
 | JSON lacks top-level config | Check for a Research JSON export. Its baseline is under base. Download header JSON for the script. |
 
-Record the cutoff, checksum, exact steps and error when escalating. Remove private data from shared diagnostics. The claims ledger maps U01–U10 to application controls and test evidence.
+Record the cutoff, checksum, exact steps and error when escalating. Remove private data from shared diagnostics. The claims ledger maps U01–U11 to application controls and test evidence.
 
 ## Save and compare portfolio versions
 
@@ -159,3 +159,15 @@ Use child groups to combine existing sets. A member appearing twice within a par
 ![The highlighted cash panel shows the proposed withdrawal and eligible opening amount.](assets/07-raise.png)
 
 **Withdraw pro rata** distributes the sale proportionally. **Sell and reinvest** keeps capital invested. Earlier sale settlement than purchase settlement can require MIP for flexible trading. If an increment is too fine, review the permitted lot convention with the mandate owner. Never silently round an instruction.
+
+## Switch on a cash forecast
+
+**U11 · Reload the synthetic demo.** Open **Forecast** and check **Enable forecast**. Keep Trading disabled. Use the default 2026-12-15 snapshot.
+
+1. Set **Calendar days** to 4 and **Additional cash USD** to 20. Keep the sale lag at 1. Choose **Add event** and set **Start date** to 2026-12-16. Keep Redemption, USD 100 and Once.
+2. Select **Run forecast**. Check the USD 80 sale on December 15 and receipt on December 16. Save **Forecast JSON** before changing inputs or leaving this tab.
+3. Check **Past dealing cutoff today** and run again. Expect **Infeasible** with the no-trade gap and no proposed trades.
+
+![The outlined ladder separates pending sales from settled cash.](assets/08-forecast.png)
+
+Uncheck **Enable forecast** to retain the draft while pausing. **Clear forecast**, loading another scenario, importing fund data or reloading clears it. Snapshot downloads and saved scenarios exclude this plan. To test a weekly or monthly floor, add a Reserve event and set **Repeat**. Dates beyond a shorter month's end move to its last day.
