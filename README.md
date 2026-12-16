@@ -1,5 +1,7 @@
 # CashAxis | Money market fund allocation
 
+[Read the four publications, download PDF editions and inspect their evidence](docs/model/README.md)
+
 A React terminal for snapshot and rolling fund allocation with HiGHS LP, MIP and convex QP. The model in engine.mjs also runs independently in Node.
 
 ## Current work

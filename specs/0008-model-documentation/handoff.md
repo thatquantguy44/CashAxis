@@ -1,10 +1,10 @@
-# 0008 · White Paper, Business Guide and How-To User Guide · Handoff
+# 0008 · White Paper, Business Guide, How-To User Guide and Model Validation and Governance Report · Handoff
 
 [Specification](spec.md) · [Tasks](tasks.md) · [Roadmap](roadmap.md)
 
 ## Current state and next action
 
-CashAxis is an institutional support platform. The confirmed audiences are cash managers, platform teams, and validators. The White Paper requires graduate-level mathematical rigor, the Business Guide focuses on business interpretation, and the User Guide gives step-by-step instructions. Model owner starts T01 with the captured synthetic LP run at f604978a8e4e7f20f9c85b1d5af76f0ea330c1ea. Writing and final validation remain open.
+CashAxis is an institutional support platform. The confirmed audiences are cash managers, platform teams, and validators. The White Paper requires graduate-level mathematical rigor, the Business Guide focuses on business interpretation, and the User Guide gives step-by-step instructions. The first White Paper defers historical empirical research and backtesting. Four [review editions](../../docs/model/README.md) are ready. T05 remains open for an unaided operator walkthrough and accountable owner review before release.
 
 ## Environment and ownership
 
@@ -39,8 +39,10 @@ In a fresh offline session choose Frontier, Run frontier and Research JSON. Then
 
 ## Evidence and limitations
 
-The reference passed 68 Node tests and five offline suites. The capture is an extract from two demo exports. It contains no private positions. The three guides and final claim audit are pending.
+The reference passed 68 Node tests and five offline suites. The capture is an extract from two demo exports. It contains no private positions. The [technical review](evidence/publication-review.md) covers the drafts and evidence ledger. Formal release decisions remain open.
 
 ## Recovery and decisions
 
 If the checksum or results differ, retrieve the pinned HTML and rerun. The model owner resolves drift before rebaselining. Hold publication on unexplained differences.
+
+Publication impact — White Paper, Business Guide, User Guide, Validation Report — Establish the four versioned publications and require review with future engineering changes.

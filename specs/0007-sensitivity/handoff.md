@@ -21,3 +21,5 @@ research.test.mjs and scripts/qa_research.py. Local prices can be nonunique at a
 ## Recovery and decisions
 
 Revert the branch change and rebuild dist/index.html. Suppress duals outside continuous LP. Show infeasible perturbations explicitly. Finite differences may cross basis changes.
+
+Publication impact — White Paper, Business Guide, User Guide, Validation Report — Explain local prices, finite changes and unavailable duals.

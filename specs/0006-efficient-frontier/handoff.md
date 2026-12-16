@@ -21,3 +21,5 @@ research.test.mjs and scripts/qa_research.py. Sampled frontier only. Discrete so
 ## Recovery and decisions
 
 Revert the branch change and rebuild dist/index.html. Separate gross yield comparisons from penalized objectives. Do not join failed scenarios or loosen existing controls.
+
+Publication impact — White Paper, Business Guide, User Guide, Validation Report — Document gross and penalized objectives, sampled efficiency and two-pass selection.

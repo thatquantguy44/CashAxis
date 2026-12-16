@@ -13,9 +13,12 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          fetch-depth: 2
       - uses: actions/setup-node@v4
         with:
           node-version: 24
       - run: npm run spec:check
       - run: npm run handoff:check
+      - if: github.event_name == 'pull_request'
+        run: node scripts/handoff.mjs impact HEAD^1
       - run: node --test scripts/specs.test.mjs scripts/handoff.test.mjs

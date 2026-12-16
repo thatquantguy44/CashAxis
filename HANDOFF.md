@@ -4,15 +4,11 @@ Generated from [spec records](specs/README.md). Edit the source tasks and handof
 
 ## Next action
 
-**P1** [0008/T01](specs/0008-model-documentation/tasks.md) · Model owner inventories claims, pins inputs and records the reference run in claims.csv. AC01
+**P1** [0008/T05](specs/0008-model-documentation/tasks.md) · Release reviewers complete the unaided operator walkthrough and record model, validation and portfolio owner decisions on the four drafts. AC05
 
 ## Open priorities
 
-- **P1** [0008/T01](specs/0008-model-documentation/tasks.md) · Model owner inventories claims, pins inputs and records the reference run in claims.csv. AC01
-- **P1** [0008/T02](specs/0008-model-documentation/tasks.md) · Quant author after T01 writes graduate-level mathematical derivations for White-Paper.md and checks E01–E03. AC02
-- **P1** [0008/T03](specs/0008-model-documentation/tasks.md) · Portfolio lead after T01 writes business interpretations for Business-Guide.md and decision examples. AC03
-- **P1** [0008/T04](specs/0008-model-documentation/tasks.md) · Product author after T01 writes step-by-step instructions for How-To.md and records E04 walkthrough evidence. AC04
-- **P1** [0008/T05](specs/0008-model-documentation/tasks.md) · Independent reviewers after T02–T04 audit the ledger, replay the application and document fixes and residual risks. AC05
+- **P1** [0008/T05](specs/0008-model-documentation/tasks.md) · Release reviewers complete the unaided operator walkthrough and record model, validation and portfolio owner decisions on the four drafts. AC05
 
 ## Blocked
 
@@ -20,9 +16,9 @@ None.
 
 ## Active handoffs
 
-### [0008 · White Paper, Business Guide and How-To User Guide](specs/0008-model-documentation/spec.md)
+### [0008 · White Paper, Business Guide, How-To User Guide and Model Validation and Governance Report](specs/0008-model-documentation/spec.md)
 
-CashAxis is an institutional support platform. The confirmed audiences are cash managers, platform teams, and validators. The White Paper requires graduate-level mathematical rigor, the Business Guide focuses on business interpretation, and the User Guide gives step-by-step instructions. Model owner starts T01 with the captured synthetic LP run at f604978a8e4e7f20f9c85b1d5af76f0ea330c1ea. Writing and final validation remain open.
+CashAxis is an institutional support platform. The confirmed audiences are cash managers, platform teams, and validators. The White Paper requires graduate-level mathematical rigor, the Business Guide focuses on business interpretation, and the User Guide gives step-by-step instructions. The first White Paper defers historical empirical research and backtesting. Four [review editions](docs/model/README.md) are ready. T05 remains open for an unaided operator walkthrough and accountable owner review before release.
 
 [Handoff](specs/0008-model-documentation/handoff.md) · [Tasks](specs/0008-model-documentation/tasks.md) · [Roadmap](specs/0008-model-documentation/roadmap.md)
 
@@ -36,4 +32,4 @@ CashAxis is an institutional support platform. The confirmed audiences are cash 
 - [0006 · Multi-objective optimization and efficient frontier](specs/0006-efficient-frontier/spec.md) · [Handoff](specs/0006-efficient-frontier/handoff.md)
 - [0007 · Sensitivity, shadow prices and explainability](specs/0007-sensitivity/spec.md) · [Handoff](specs/0007-sensitivity/handoff.md)
 
-Source fingerprint `5729835ea4be885c` · See [commit history](https://github.com/thatquantguy44/CashAxis/commits/main/HANDOFF.md) for changes.
+Source fingerprint `f3e13452841227fd` · See [commit history](https://github.com/thatquantguy44/CashAxis/commits/main/HANDOFF.md) for changes.

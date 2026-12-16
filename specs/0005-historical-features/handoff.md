@@ -21,3 +21,5 @@ research.test.mjs and scripts/qa_research.py. Daily replay only. The input provi
 ## Recovery and decisions
 
 Revert the branch change and rebuild dist/index.html. Reject duplicate versions, early publication and missing current observations. Never fill missing history from later rows.
+
+Publication impact — White Paper, Business Guide, User Guide, Validation Report — Explain as-of membership, revisions and rolling transformations.

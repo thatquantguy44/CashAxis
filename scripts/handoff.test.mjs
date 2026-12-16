@@ -152,3 +152,64 @@ test("evidence changes refresh the fingerprint and all-blocked queues have no ne
   cli("sync");
   assert.notEqual(first, read(master));
 });
+
+test("publication impact uses staged evidence and supports branch comparisons", (t) => {
+  const { root, git, cli, write, read } = fixture(t);
+  const path = "specs/0001-initial-build/handoff.md";
+  cli("sync");
+  git("add", ".");
+  git("commit", "-m", "baseline");
+  write("engine.mjs", "export const limit = 42;");
+  git("add", "engine.mjs");
+  const reason =
+    "\nPublication impact — None — Internal refactor preserves all documented behavior.\n";
+  write(path, read(path) + reason);
+  assert.throws(() => cli("staged"), /Publication impact/);
+  git("add", path);
+  cli("staged");
+  git("commit", "-m", "record review");
+  git("rm", "engine.mjs");
+  assert.throws(() => cli("staged"), /Publication impact/);
+  git("commit", "-m", "simulate bypass");
+  assert.throws(() => runImpact("HEAD~"), /Publication impact/);
+  runImpact("HEAD~2");
+  function runImpact(base) {
+    execFileSync(process.execPath, ["scripts/handoff.mjs", "impact", base], {
+      cwd: root,
+      stdio: "pipe",
+    });
+  }
+});
+
+test("fixture changes require a decision in the correct handoff section", (t) => {
+  const { root, git, cli, write, read } = fixture(t);
+  cli("sync");
+  git("add", ".");
+  git("commit", "-m", "baseline");
+  const file = "specs/0001-initial-build/handoff.md";
+  const original = read(file);
+  const review =
+    "Publication impact — Validation Report — Replace synthetic capture and review tolerances.\n";
+  for (const name of [
+    "scripts/qa_fixture.py",
+    "specs/0001-initial-build/instance.json",
+  ]) {
+    write(name, "{}\n");
+    git("add", name);
+    assert.throws(() => cli("staged"), /Publication impact/);
+    git("reset", "--", name);
+  }
+  git("add", "scripts/qa_fixture.py");
+  write(
+    file,
+    original.replace(
+      "## Environment and ownership",
+      review + "\n## Environment and ownership",
+    ),
+  );
+  git("add", file);
+  assert.throws(() => cli("staged"), /Publication impact/);
+  write(file, original + "\n" + review);
+  git("add", file);
+  cli("staged");
+});

@@ -1,4 +1,4 @@
-# 0008 · White Paper, Business Guide and How-To User Guide · Roadmap
+# 0008 · White Paper, Business Guide, How-To User Guide and Model Validation and Governance Report · Roadmap
 
 [Specification](spec.md) · [Tasks](tasks.md) · [Handoff](handoff.md)
 
@@ -10,9 +10,9 @@ Establish one versioned reference, then write for three audiences in parallel. R
 
 | ID | Work and dependencies | Exit evidence | State |
 | --- | --- | --- | --- |
-| M1 | T01 after 0005–0007 | Reproducible ledger | Planned |
-| M2 | T02 T03 T04 after M1 | Three complete drafts and evidence | Planned |
-| M3 | T05 after M2 | Independent review and clean replay | Planned |
+| M1 | T01 after 0005–0007 | Reproducible ledger | Complete |
+| M2 | T02 T03 T04 T06 T07 after M1 | Four complete drafts and evidence | Ready for review |
+| M3 | T05 after M2 | Independent review and clean replay | In review |
 
 ## Dependencies and risks
 
@@ -20,4 +20,6 @@ The model owner checks source drift and reconciles discrepancies. Operators must
 
 ## Release and future scope
 
-Ship together by PR. Keep the previous version until all evidence is refreshed. Consider PDF distribution and automated claim checks later.
+Historical empirical research and investment backtesting are deferred beyond the first White Paper.
+
+Ship together by PR. Keep the previous version until all evidence is refreshed. Recheck Markdown, PDFs, screenshots and claims on every relevant change.

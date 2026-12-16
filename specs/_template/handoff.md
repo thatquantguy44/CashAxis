@@ -21,3 +21,5 @@
 ## Recovery and decisions
 
 {{Document rollback, failure diagnosis, decision owners and outstanding choices.}}
+
+Publication impact — {{List affected publications or None}} — {{Describe changed claims, evidence and owner or explain why no publication changes are needed.}}
