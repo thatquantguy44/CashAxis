@@ -4,11 +4,15 @@ Generated from [spec records](specs/README.md). Edit the source tasks and handof
 
 ## Next action
 
-No open tasks.
+**P1** [0008/T01](specs/0008-model-documentation/tasks.md) · Model owner inventories claims, pins inputs and records the reference run in claims.csv. AC01
 
 ## Open priorities
 
-None.
+- **P1** [0008/T01](specs/0008-model-documentation/tasks.md) · Model owner inventories claims, pins inputs and records the reference run in claims.csv. AC01
+- **P1** [0008/T02](specs/0008-model-documentation/tasks.md) · Quant author after T01 writes White-Paper.md and checks E01–E03. AC02
+- **P1** [0008/T03](specs/0008-model-documentation/tasks.md) · Portfolio lead after T01 writes Business-Guide.md and decision examples. AC03
+- **P1** [0008/T04](specs/0008-model-documentation/tasks.md) · Product author after T01 writes How-To.md and records E04 walkthrough evidence. AC04
+- **P1** [0008/T05](specs/0008-model-documentation/tasks.md) · Independent reviewers after T02–T04 audit the ledger, replay the application and document fixes and residual risks. AC05
 
 ## Blocked
 
@@ -16,7 +20,11 @@ None.
 
 ## Active handoffs
 
-None.
+### [0008 · White Paper, Business Guide and How-To User Guide](specs/0008-model-documentation/spec.md)
+
+Scope ready. Model owner starts T01 with the captured synthetic LP run at f604978a8e4e7f20f9c85b1d5af76f0ea330c1ea. Writing and final validation remain open.
+
+[Handoff](specs/0008-model-documentation/handoff.md) · [Tasks](specs/0008-model-documentation/tasks.md) · [Roadmap](specs/0008-model-documentation/roadmap.md)
 
 ## Completed packages
 
@@ -28,4 +36,4 @@ None.
 - [0006 · Multi-objective optimization and efficient frontier](specs/0006-efficient-frontier/spec.md) · [Handoff](specs/0006-efficient-frontier/handoff.md)
 - [0007 · Sensitivity, shadow prices and explainability](specs/0007-sensitivity/spec.md) · [Handoff](specs/0007-sensitivity/handoff.md)
 
-Source fingerprint `1b003bb60c364217` · See [commit history](https://github.com/thatquantguy44/CashAxis/commits/main/HANDOFF.md) for changes.
+Source fingerprint `c9770724b75c6cd5` · See [commit history](https://github.com/thatquantguy44/CashAxis/commits/main/HANDOFF.md) for changes.
