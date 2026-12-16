@@ -13,7 +13,7 @@ Deliver a reproducible research decision for one date. Establish the scoring and
 | M1 | T01, T02 · Validate data and derive signals | Duplicate rows fail, future outliers do not leak and signed factor math reconciles | Implemented |
 | M2 | T03, T04 · Requires M1 | Analytical LP, MIP and QP cases pass, infeasible inputs produce no solution | Implemented |
 | M3 | T05, T06 · Requires M2 | One build connects the three modes to the terminal, reports and fixed-weight history | Implemented |
-| M4 | T07, T08, T09, T10 · Requires M3 | All ten acceptance criteria have evidence and a research release decision is recorded | Open |
+| M4 | T07, T08, T09, T10 · Requires M3 | All ten acceptance criteria have evidence and a research release decision is recorded | [Passed for synthetic research](evidence/T10.md) |
 
 ## Dependencies and risks
 

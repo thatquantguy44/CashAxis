@@ -45,3 +45,20 @@ The historical mix uses fixed selected weights. No realized return simulation, t
 ## Specifications
 
 Start with the [specification standard](specs/README.md). The initial build has a [specification](specs/0001-initial-build/spec.md), [tasks](specs/0001-initial-build/tasks.md), [roadmap](specs/0001-initial-build/roadmap.md) and [handoff](specs/0001-initial-build/handoff.md). Generate a new package with `npm run spec:new -- 0003-example-change "Example change"`. Replace the prompts, then run `npm run spec:check`.
+
+## Spec 0001 browser acceptance
+
+After building, run the UI, export and offline tests concurrently with `npm run qa:spec0001`. These checks use synthetic data and require Python with Playwright plus Chromium. They do not add browser dependencies to the optimizer.
+
+```sh
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install playwright==1.62.0
+python -m playwright install chromium
+export CHROMIUM_PATH="$(python -c 'from playwright.sync_api import sync_playwright
+with sync_playwright() as p:
+    print(p.chromium.executable_path)')"
+npm run qa:spec0001
+```
+
+For an existing Chromium installation, point CHROMIUM_PATH at its executable instead. The browser contexts run offline. See [T09](specs/0001-initial-build/evidence/T09.md) for the additional Linux network isolation used in the release check.

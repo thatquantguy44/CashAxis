@@ -86,3 +86,58 @@ test("demo all modes checked and fully invested", () => {
     assert(r.checks.every((t) => t.slack >= -1e-6));
   }
 });
+
+test("AC02: rolling cutoff excludes later values from every score and allocation", () => {
+  const historical = [...past, ...pair];
+  const future = { ...pair[1], date: "2026-01-03", yield: 100 };
+  const before = solve(h, prepare(historical), rolling);
+  const after = solve(h, prepare([...historical, future]), rolling);
+  assert.deepEqual(after.rows, before.rows);
+  near(after.objective, before.objective);
+});
+
+test("AC03: signed contributions reconcile for both funds", () => {
+  const rows = score(data, {
+    ...c,
+    factors: [factor("expense", 3), factor("yield", 1), factor("wam", 4)],
+  });
+  // A constant z-score has zero contribution but retains its share of weight.
+  for (const row of rows) {
+    const sign = row.fund === "F1" ? 1 : -1;
+    near(row.parts[0].contribution, (sign * 3) / 8);
+    near(row.parts[1].contribution, -sign / 8);
+    near(row.parts[2].contribution, 0);
+    near(row.score, sign / 4);
+  }
+  const two = score(data, {
+    ...c,
+    factors: [factor("expense", 3), factor("yield", 1)],
+  });
+  near(two[0].score, 0.5);
+  near(two[1].score, -0.5);
+});
+
+test("AC04–06: independently reconcile named allocations, dollars, slack and objective", () => {
+  const cases = [
+    [{ mode: "LP", daily: 40 }, 2 / 3, 0, 5 / 3],
+    [{ mode: "MIP", daily: 40, count: 1 }, 0, 20, 1],
+    [{ mode: "MIP", daily: 40, count: 2, floor: 40 }, 0.6, 2, 1.6],
+    [{ mode: "QP", daily: 0, penalty: 2 }, 0.625, 41.25, 0.5625],
+  ];
+  for (const [params, f2, slack, optimum] of cases) {
+    const result = run(params);
+    for (const [name, weight] of [["F1", 1 - f2], ["F2", f2]]) {
+      const row = result.rows.find((r) => r.fund === name);
+      near(row.weight, weight);
+      near(row.dollars / c.amount, weight);
+    }
+    near(result.checks.find((t) => t.key === "daily").slack, slack);
+    near(result.objective, optimum);
+  }
+});
+
+test("AC07: reject each invalid holding parameter independently", () => {
+  for (const invalid of [{ floor: 0 }, { cap: 60, floor: 61 }, { count: 1.5 }]) {
+    assert.throws(() => run({ mode: "MIP", ...invalid }), /holding count/);
+  }
+});

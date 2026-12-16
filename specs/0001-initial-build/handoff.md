@@ -4,7 +4,7 @@
 
 ## Current state and next action
 
-The research implementation is on [main at 6efe306](https://github.com/thatquantguy44/CashAxis/tree/6efe30665b66234a2e8c937431565246dde17f3a). M1–M3 are implemented. M4 is open. Start T07 with the [two-fund fixture](handoff.md#reproduction-and-verification). T08 and T09 can run alongside it. No production use or analyst acceptance has been recorded.
+M4 is complete for synthetic research evaluation. Codex reviewed AC01–AC10 on December 15, 2026 against [candidate c461340](https://github.com/thatquantguy44/CashAxis/commit/c461340ef4a6abe9ed3cb954e0a5f1d17823f490). See the [T10 decision](evidence/T10.md). The research lead can review the evidence before expanding the evaluation to other environments or data. No human approval or production release is recorded.
 
 ## Environment and ownership
 
@@ -24,6 +24,8 @@ npm run build
 git diff --exit-code -- dist/index.html
 git hash-object dist/index.html
 ```
+
+Run `npm run qa:spec0001` to execute the three browser checks in parallel after building. Use Python 3.12 with Playwright 1.62.0 and set CHROMIUM_PATH to the Chromium executable. Set PYTHON to select a specific interpreter. For the network isolation procedure see [T09](evidence/T09.md).
 
 Open `dist/index.html`. Use Data guide to download the example. For T07, save the following as a temporary CSV and import it.
 
@@ -57,7 +59,10 @@ For a history gap, remove F2 on January 1. The January 2 snapshot remains usable
 | Browser smoke | LP and QP rendered. MIP with rolling mean yield reached Optimal. |
 | Build | Generated HTML Git blob `fdab84a1b2dbbe59c429b46cec3afb3d3d600f4c` |
 | Dependencies | Both gitlinks and four referenced skill files verified |
-| Remaining | T07–T10 pending. Record commit, environment, expected versus actual result and reviewer here as they complete. |
+| [T07](evidence/T07.md) | Import retention, infeasibility, attribution and historical views passed including the missing constituent case. |
+| [T08](evidence/T08.md) | 18 downloads matched. Six solver replays reproduced the objectives exactly. |
+| [T09](evidence/T09.md) | The recursive build reproduced the artifact. All three modes solved without external requests. |
+| [T10](evidence/T10.md) | All ten criteria passed in the candidate rerun with 27 Node tests and three concurrent browser checks. No outstanding technical exceptions on the tested configuration. |
 
 The history view applies fixed target weights. The input date is trusted and cannot establish publication provenance. Small weights can round to zero. The engine has no execution interface. The JSON export includes the underlying data through the selected date.
 

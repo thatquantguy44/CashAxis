@@ -14,6 +14,7 @@
     "spec:check": "node scripts/specs.mjs check",
     "handoff:sync": "node scripts/handoff.mjs sync",
     "handoff:check": "node scripts/handoff.mjs check",
-    "hooks:install": "node scripts/handoff.mjs install"
+    "hooks:install": "node scripts/handoff.mjs install",
+    "qa:spec0001": "node scripts/qa-spec0001.mjs"
   }
 }
