@@ -1,0 +1,6 @@
+[submodule "vendor/agent-skills"]
+	path = vendor/agent-skills
+	url = https://github.com/thatquantguy44/agent-skills.git
+[submodule "vendor/elephant-goldfish-model"]
+	path = vendor/elephant-goldfish-model
+	url = https://github.com/thatquantguy44/elephant-goldfish-model.git

@@ -1,0 +1,379 @@
+export const names = {
+  yield: "7-day net yield %",
+  daily: "Daily liquidity %",
+  weekly: "Weekly liquidity %",
+  expense: "Expense ratio %",
+  wam: "WAM days",
+  wal: "WAL days",
+  aum: "AUM $bn",
+  flow: "Net flow %",
+};
+export const label = (k) => (Object.hasOwn(names, k) ? names[k] : k);
+export const ops = [
+  "Snapshot",
+  "Mean",
+  "Change",
+  "Volatility",
+  "Minimum",
+  "Maximum",
+];
+export const factor = (key, weight = 1) => ({
+  key,
+  weight,
+  dir: ["expense", "wam", "wal"].includes(key) ? -1 : 1,
+  z: true,
+  op: "Snapshot",
+  window: 20,
+});
+export const initial = {
+  mode: "LP",
+  amount: 100000000,
+  cap: 30,
+  daily: 40,
+  weekly: 55,
+  wam: 45,
+  count: 4,
+  floor: 10,
+  penalty: 2,
+  factors: [factor("yield", 55), factor("daily", 30), factor("expense", 15)],
+};
+export function demo() {
+  const rows = [];
+  const funds = [
+    "Alder Treasury",
+    "Beacon Government",
+    "Cobalt Prime",
+    "Delta Federal",
+    "Elm Treasury",
+    "Falcon Prime",
+    "Grove Government",
+    "Harbor Treasury",
+    "Indigo Prime",
+    "Juniper Federal",
+    "Kestrel Government",
+    "Linden Prime",
+  ];
+  for (let i = 0; i < 182; i++) {
+    const d = new Date(Date.UTC(2026, 5, 17 + i));
+    if ([0, 6].includes(d.getUTCDay())) continue;
+    funds.forEach((fund, j) => {
+      const a = Math.sin(i / 8 + j * 1.5),
+        b = Math.cos(i / 13 + j),
+        risk = [1, 3, 9, 5, 2, 8, 4, 0, 10, 6, 3, 7][j];
+      const daily = 65 - 3.9 * risk + 5 * a + 3 * b;
+      rows.push({
+        date: d.toISOString().slice(0, 10),
+        fund,
+        yield: +(
+          4.12 +
+          0.044 * risk -
+          0.0016 * i +
+          0.046 * a +
+          0.04 * b +
+          0.023 * Math.sin(i * 2 + j)
+        ).toFixed(3),
+        daily: +daily.toFixed(2),
+        weekly: +Math.min(99, daily + 21 + 3 * b).toFixed(2),
+        expense: [
+          0.08, 0.11, 0.16, 0.09, 0.12, 0.1, 0.15, 0.07, 0.18, 0.13, 0.1, 0.14,
+        ][j],
+        wam: Math.round(18 + 3 * risk + 4 * b),
+        wal: Math.round(41 + 5 * risk + 4 * a),
+        aum: 21 + j * 5 + Math.round(3 * b),
+        flow: +(2 * a + b).toFixed(2),
+      });
+    });
+  }
+  return rows;
+}
+function check(ok, msg) {
+  if (!ok) throw Error(msg);
+}
+export function prepare(rows) {
+  check(rows.length, "No observations.");
+  const keys = Object.keys(rows[0]).filter(
+    (k) => !["date", "fund"].includes(k),
+  );
+  check(
+    ["yield", "daily", "weekly", "wam"].every((k) => keys.includes(k)),
+    "Required columns are date, fund, yield, daily, weekly and wam.",
+  );
+  check(
+    keys.every((k) => /^[a-zA-Z][a-zA-Z0-9_]*$/.test(k)),
+    "Use letters, digits and underscores for metric headers.",
+  );
+  const dates = new Map();
+  for (const row of rows) {
+    const { date, fund } = row;
+    check(
+      typeof fund === "string" &&
+        fund.trim() === fund &&
+        fund.length &&
+        /^\d{4}-\d\d-\d\d$/.test(date) &&
+        Number.isFinite(Date.parse(date)) &&
+        new Date(date).toISOString().startsWith(date),
+      "Invalid fund or ISO date.",
+    );
+    if (!dates.has(date)) dates.set(date, new Map());
+    const day = dates.get(date);
+    check(!day.has(fund), "Duplicate fund on " + date + " • " + fund);
+    const v = {};
+    for (const k of keys) {
+      check(
+        String(row[k] ?? "").trim() !== "" && Number.isFinite(+row[k]),
+        "Missing or invalid " + k + " • " + fund + " • " + date,
+      );
+      v[k] = +row[k];
+    }
+    check(
+      v.daily >= 0 &&
+        v.daily <= v.weekly &&
+        v.weekly <= 100 &&
+        v.wam >= 0 &&
+        (v.expense ?? 0) >= 0,
+      "Invalid liquidity, maturity or expense • " + fund,
+    );
+    day.set(fund, v);
+  }
+  return { dates: [...dates.keys()].sort(), keys, at: dates };
+}
+const sum = (a) => a.reduce((x, y) => x + y, 0),
+  mean = (a) => sum(a) / a.length;
+const sd = (a) => {
+  const m = mean(a);
+  return Math.sqrt(mean(a.map((x) => (x - m) ** 2)));
+};
+export function feature(a, op) {
+  return op === "Change"
+    ? a.at(-1) - a[0]
+    : op === "Mean"
+      ? mean(a)
+      : op === "Volatility"
+        ? sd(a)
+        : op === "Minimum"
+          ? Math.min(...a)
+          : op === "Maximum"
+            ? Math.max(...a)
+            : a.at(-1);
+}
+export function score(data, c) {
+  const { date, factors } = c;
+  check(data.at.has(date), "Select an observation date.");
+  check(
+    factors.length &&
+      factors.every(
+        (f) =>
+          data.keys.includes(f.key) &&
+          [1, -1].includes(f.dir) &&
+          Number.isFinite(f.weight) &&
+          f.weight > 0 &&
+          ops.includes(f.op),
+      ),
+    "Select one or more valid factors with positive weights.",
+  );
+  const total = sum(factors.map((f) => f.weight));
+  const calendar = data.dates.filter((d) => d <= date);
+  const rows = [...data.at.get(date)].map(([fund, stats]) => ({
+    fund,
+    stats,
+    parts: [],
+    score: 0,
+  }));
+  for (const f of factors) {
+    const n = f.op === "Snapshot" ? 1 : f.window;
+    check(
+      (n === 1 && f.op === "Snapshot") ||
+        (Number.isInteger(n) && n >= 2 && n <= calendar.length),
+      "Need a complete window of 2 to " +
+        calendar.length +
+        " observations for " +
+        f.key +
+        ".",
+    );
+    const raw = rows.map((r) =>
+      feature(
+        calendar.slice(-n).map((d) => {
+          const x = data.at.get(d).get(r.fund);
+          check(x, "Incomplete window • " + r.fund + " • " + d);
+          return x[f.key];
+        }),
+        f.op,
+      ),
+    );
+    const m = mean(raw),
+      s = sd(raw);
+    rows.forEach((r, i) => {
+      const value = f.z ? (s <= 1e-12 ? 0 : (raw[i] - m) / s) : raw[i];
+      const contribution = (value * f.dir * f.weight) / total;
+      check(Number.isFinite(contribution), "Invalid scaling.");
+      r.parts.push({ raw: raw[i], value, contribution });
+      r.score += contribution;
+    });
+  }
+  return rows;
+}
+export function solve(h, data, c) {
+  const rows = score(data, c),
+    mip = c.mode === "MIP",
+    qp = c.mode === "QP";
+  check(["LP", "MIP", "QP"].includes(c.mode), "Unknown solver mode.");
+  for (const k of [
+    "amount",
+    "cap",
+    "daily",
+    "weekly",
+    "wam",
+    ...(mip ? ["count", "floor"] : qp ? ["penalty"] : []),
+  ])
+    check(Number.isFinite(c[k]) && c[k] >= 0, "Invalid " + k);
+  check(
+    c.amount > 0 && c.cap <= 100 && c.daily <= 100 && c.weekly <= 100,
+    "Check capital and percentage limits.",
+  );
+  check(!qp || c.penalty > 0, "Use a positive QP penalty.");
+  check(
+    !mip ||
+      (Number.isInteger(c.count) &&
+        c.count > 0 &&
+        c.floor > 0 &&
+        c.floor <= c.cap),
+    "Check holding count and minimum position.",
+  );
+  check(
+    Math.min(rows.length, mip ? c.count : Infinity) * c.cap >= 100 - 1e-9,
+    "Infeasible • increase the fund cap or number of holdings.",
+  );
+  const linear = (fn) =>
+    rows
+      .map((r, i) => {
+        const x = fn(r);
+        return (x < 0 ? "- " : "+ ") + Math.abs(x) + " x" + i;
+      })
+      .join(" ");
+  const binary = rows.map((r, i) => "y" + i);
+  const limits = [
+    ["daily", ">="],
+    ["weekly", ">="],
+    ["wam", "<="],
+  ];
+  const lines = [
+    "Minimize",
+    " obj: " +
+      linear((r) => -r.score) +
+      (qp
+        ? " + [ " +
+          rows.map((_, i) => 2 * c.penalty + " x" + i + " ^ 2").join(" + ") +
+          " ] / 2"
+        : ""),
+    "Subject To",
+    " budget: " + linear(() => 1) + " = 1",
+    ...limits.map(
+      ([k, op]) =>
+        " " + k + ": " + linear((r) => r.stats[k]) + " " + op + " " + c[k],
+    ),
+  ];
+  if (mip) {
+    lines.push(" count: " + binary.join(" + ") + " <= " + c.count);
+    binary.forEach((y, i) =>
+      lines.push(
+        " x" + i + " - " + c.cap / 100 + " " + y + " <= 0",
+        " x" + i + " - " + c.floor / 100 + " " + y + " >= 0",
+      ),
+    );
+  }
+  lines.push(
+    "Bounds",
+    ...rows.map((_, i) => " 0 <= x" + i + " <= " + c.cap / 100),
+  );
+  if (mip) lines.push("Binary", ...binary);
+  const lp = [...lines, "End"].join("\n");
+  return h.withModel({ format: "lp", data: lp }, (model) => {
+    model.options.set("time_limit", 8);
+    model.options.set("mip_rel_gap", 0);
+    model.run();
+    const status = model.getModelStatus();
+    check(
+      status === 7,
+      status === 8
+        ? "Infeasible • relax liquidity, WAM or holding limits."
+        : "No optimal solution • HiGHS status " + status,
+    );
+    const vals = model.getSolution().colValue;
+    const x = new Map(Array.from(vals, (v, i) => [model.getColName(i), v]));
+    const eps = 1e-6;
+    rows.forEach((r, i) => {
+      const w = x.get("x" + i);
+      check(
+        w >= -eps &&
+          w <= c.cap / 100 + eps &&
+          (!mip || w <= eps || w >= c.floor / 100 - eps),
+        "Allocation check failed.",
+      );
+      r.weight = w < 1e-9 ? 0 : w;
+      r.dollars = r.weight * c.amount;
+    });
+    const dot = (fn) => sum(rows.map((r) => r.weight * fn(r)));
+    const count = rows.filter((r) => r.weight > eps).length;
+    check(
+      Math.abs(dot(() => 1) - 1) < eps && (!mip || count <= c.count),
+      "Budget or count check failed.",
+    );
+    const metrics = Object.fromEntries(
+      data.keys.map((k) => [
+        k,
+        {
+          target: dot((r) => r.stats[k]),
+          equal: mean(rows.map((r) => r.stats[k])),
+        },
+      ]),
+    );
+    const checks = limits.map(([key, op]) => ({
+      key,
+      op,
+      limit: c[key],
+      actual: metrics[key].target,
+      slack: (metrics[key].target - c[key]) * (op === ">=" ? 1 : -1),
+    }));
+    checks.push({
+      key: "Fund cap %",
+      op: "<=",
+      actual: Math.max(...rows.map((r) => r.weight)) * 100,
+      limit: c.cap,
+      slack: c.cap - Math.max(...rows.map((r) => r.weight)) * 100,
+    });
+    if (mip)
+      checks.push({
+        key: "Holdings",
+        op: "<=",
+        actual: count,
+        limit: c.count,
+        slack: c.count - count,
+      });
+    check(
+      checks.every((t) => t.slack >= -eps),
+      "Limit check failed.",
+    );
+    const composite = dot((r) => r.score),
+      hhi = dot((r) => r.weight),
+      objective = composite - (qp ? c.penalty * hhi : 0);
+    check(
+      Math.abs(objective + model.getObjectiveValue()) <
+        eps * (1 + Math.abs(objective)),
+      "Objective check failed.",
+    );
+    return {
+      schema: "cashaxis/1",
+      status: "Optimal",
+      solver: "HiGHS",
+      config: c,
+      count,
+      metrics,
+      checks,
+      composite,
+      hhi,
+      objective,
+      rows: rows.sort((a, b) => b.weight - a.weight || b.score - a.score),
+      lp,
+    };
+  });
+}

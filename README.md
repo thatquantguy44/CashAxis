@@ -1,1 +1,38 @@
-# CashAxis
+# CashAxis | Money market fund allocation
+
+A React terminal for snapshot and rolling fund allocation with HiGHS LP, MIP and convex QP. The model in engine.mjs also runs independently in Node.
+
+## Setup
+
+Use Node 24 and Git. For a new checkout run
+
+```sh
+git clone --recurse-submodules https://github.com/thatquantguy44/CashAxis.git
+cd CashAxis
+npm run verify:pins
+npm ci
+npm test
+npm run build
+```
+
+Open dist/index.html directly in a modern desktop browser with WebAssembly enabled. The build embeds all runtime dependencies.
+
+For an existing clone run `git submodule update --init --recursive`. See [AGENTS.md](AGENTS.md) for the pinned engineering workflows. The two submodules are optional for running the optimizer.
+
+## Workflow
+
+1. Start with the synthetic panel or open Data guide for an example CSV. Import replaces the in-memory dataset and restores the model defaults. Adjust the 30% fund cap for universes under four funds. Calculations run in the browser. Reloading clears imports and edits.
+2. Choose the observation date. For yield alone remove the other factors. For stability add yield again, choose Volatility, lower, and a trailing count. For raw values click Z-score. Adjust relative weights and limits. Inspect attribution and diagnostics before using any export.
+3. HTML captures the allocation decision. CSV weights are fractions. JSON includes the config, full history through the cutoff, transformations, objective, constraints and solver input. Protect exports like their underlying inputs.
+
+## Data contract
+
+One row per date and fund. Date means available for use by that day's decision cutoff, YYYY-MM-DD. Fund is a stable share-class identifier. Required numeric fields are yield (net seven-day yield in percentage points), daily and weekly (liquid assets in percentage points), and wam (weighted average maturity in days). Optional fields include expense (percentage points), wal (days), aum (USD billions), flow (percent) and custom numeric metrics. Headers use letters, digits and underscores starting with a letter. Use decimals without percent signs or grouping. Example 0.12 means 12 bp for expense. All cells required. Use point-in-time vintages and a consistent calendar. A fund absent on the as-of date is outside the universe. Missing observations inside required windows stop the solve. A date missing across all funds is not counted.
+
+## Objective and controls
+
+Compute each feature over the last N panel dates ending at the cutoff. Change is last minus first. Volatility is the population standard deviation of levels. Standardize across the selected universe after aggregation, using zero for dispersion at or below 1e-12. Raw factors retain their scales. Multiply by direction (+1 or -1) and positive weight divided by total weight. Sum to obtain each fund's score. Net yield already reflects expenses. Giving fees a separate weight adds an explicit cost preference.
+
+Maximize score dot weights over nonnegative fully invested allocations with a per-fund cap, weighted liquidity floors and a weighted maturity ceiling. Constraints always use snapshots. MIP links each position to a binary selection bounded by minimum and cap, and limits count. QP subtracts lambda times sum of squares, a concentration penalty, independent of return covariance. No MIQP. The displayed LP file uses equivalent minimization. Only optimal status passes, followed by budget, bounds, mandate and objective checks. Solver time limit is 8 seconds. Small portfolios are intended as solves are synchronous.
+
+The historical mix uses fixed selected weights. No realized return simulation, transaction costs, eligibility or redemption modeling, or regulatory determination. Equal weight is unconstrained. Dollar targets are indicative and displayed rounded. Input values and limits are illustrative.
