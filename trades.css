@@ -1,0 +1,112 @@
+.trade {
+  min-width: 0;
+}
+.trade h3 {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.trade h3 .toolbar,
+.trade-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.trade .trade-intro {
+  padding: 18px 14px 0;
+  font-size: 18px;
+  color: #eef0f2;
+}
+.trade-intro p {
+  margin: 8px 0;
+}
+.trade code {
+  color: #e3ba80;
+}
+.trade-fields,
+.trade-totals {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+  gap: 10px;
+  padding: 12px;
+}
+.trade-fields label {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: 1fr;
+}
+.trade input {
+  width: 100%;
+  font-feature-settings: "tnum";
+}
+.trade input[type="checkbox"] {
+  accent-color: var(--gold);
+  width: auto;
+  margin: 0;
+}
+.trade-actions {
+  padding: 0 12px;
+}
+.trade-actions label {
+  color: #e3e8ed;
+  gap: 5px;
+}
+.trade-totals {
+  padding: 0;
+  gap: 1px;
+  background: var(--line);
+  margin-bottom: 12px;
+  border: 1px solid var(--line);
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+}
+.trade-totals div {
+  background: #121517;
+  padding: 10px;
+}
+.trade-totals b {
+  display: block;
+  font: 600 14px monospace;
+  overflow-wrap: anywhere;
+  margin-top: 7px;
+}
+.trade td,
+.trade th {
+  padding: 6px 9px;
+}
+.trade td input {
+  min-width: 126px;
+}
+.trade td:nth-child(2) input {
+  min-width: 82px;
+  max-width: 100px;
+}
+.trade td:first-child,
+.trade th:first-child {
+  position: sticky;
+  left: 0;
+  background: #14171a;
+  z-index: 1;
+}
+.trade td select {
+  min-width: 82px;
+}
+.trade input::-webkit-inner-spin-button {
+  appearance: none;
+}
+.trade select:disabled,
+.trade input:disabled {
+  opacity: 0.65;
+}
+
+.trade .pro-rata {
+  margin: 0 12px 12px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  background: #14171b;
+}
+.trade .pro-rata input {
+  width: 115px;
+}
+.trade .pro-rata span {
+  color: var(--gold);
+}

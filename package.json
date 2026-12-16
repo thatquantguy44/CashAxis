@@ -8,13 +8,14 @@
   },
   "scripts": {
     "build": "node build.mjs",
-    "test": "npm run spec:check && npm run handoff:check && node --test test.mjs scripts/specs.test.mjs scripts/handoff.test.mjs",
+    "test": "npm run spec:check && npm run handoff:check && node --test test.mjs mandates.test.mjs turnover.test.mjs combined.test.mjs scripts/specs.test.mjs scripts/handoff.test.mjs",
     "verify:pins": "node verify-pins.mjs",
     "spec:new": "node scripts/specs.mjs new",
     "spec:check": "node scripts/specs.mjs check",
     "handoff:sync": "node scripts/handoff.mjs sync",
     "handoff:check": "node scripts/handoff.mjs check",
     "hooks:install": "node scripts/handoff.mjs install",
-    "qa:spec0001": "node scripts/qa-spec0001.mjs"
+    "qa:spec0001": "node scripts/qa-spec0001.mjs",
+    "qa:portfolio": "node scripts/qa-spec0001.mjs --portfolio"
   }
 }

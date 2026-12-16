@@ -407,3 +407,68 @@ text {
     overflow: auto;
   }
 }
+
+.mandate-fields,
+.fundchoices,
+.mandate-result {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: end;
+  padding: 12px;
+}
+.mandate-fields label {
+  display: grid;
+  gap: 5px;
+  flex: 1;
+  min-width: 90px;
+}
+.mandate-fields input,
+.mandate-fields select {
+  width: 100%;
+  text-align: left;
+}
+.mandate-fields label:nth-child(2) {
+  min-width: 148px;
+}
+.mandates summary {
+  background: #15191d;
+  padding: 10px 12px;
+  cursor: pointer;
+  color: #afc2d0;
+}
+.mandates summary:hover {
+  color: var(--gold);
+}
+.mandate-result,
+.costline {
+  font: 12px monospace;
+  line-height: 1.6;
+  border-top: 1px solid var(--line);
+}
+.costline {
+  padding: 10px 12px;
+  color: #c2d0da;
+  overflow-wrap: anywhere;
+}
+.tabs {
+  flex-wrap: wrap;
+}
+main.trade-layout {
+  display: block;
+}
+.trade-layout aside {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(285px, 1fr));
+}
+.trade-layout aside h3,
+.trade-layout aside p {
+  grid-column: 1/-1;
+}
+.trade-layout aside > .pad {
+  grid-column: 1/-1;
+  max-width: 660px;
+}
+.trade-layout aside > .reset {
+  align-self: center;
+}

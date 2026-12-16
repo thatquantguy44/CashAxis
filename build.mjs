@@ -19,6 +19,7 @@ const out = await build({
 const html =
   '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CashAxis | Money market optimizer</title><style>' +
   fs.readFileSync("style.css", "utf8") +
+  fs.readFileSync("trades.css", "utf8") +
   '</style><div id="root"></div><script>' +
   out.outputFiles[0].text.replaceAll(/<\/script/gi, "<\\/script") +
   "</script></html>";
