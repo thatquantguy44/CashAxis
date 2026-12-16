@@ -6,6 +6,8 @@
 
 The confirmed target audiences for the three publications are **cash managers, platform teams, and validators**.
 
+Position CashAxis as an **institutional support platform** for money market fund portfolio construction, scenario analysis and model validation. Use this positioning consistently across all three publications.
+
 Publish three separately usable Markdown documents under docs/model/ with a shared evidence ledger. This package scopes that future writing. The reference is the [tested build](https://github.com/thatquantguy44/CashAxis/tree/f604978a8e4e7f20f9c85b1d5af76f0ea330c1ea) and its [synthetic browser capture](evidence/instance.json). The current branch adds planning and evidence only after that build. No live data, performance claims, trading authorization or regulatory certification.
 
 ## Requirements

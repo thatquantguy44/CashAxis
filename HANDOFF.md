@@ -22,7 +22,7 @@ None.
 
 ### [0008 · White Paper, Business Guide and How-To User Guide](specs/0008-model-documentation/spec.md)
 
-The confirmed audiences are cash managers, platform teams, and validators. The White Paper requires graduate-level mathematical rigor, the Business Guide focuses on business interpretation, and the User Guide gives step-by-step instructions. Model owner starts T01 with the captured synthetic LP run at f604978a8e4e7f20f9c85b1d5af76f0ea330c1ea. Writing and final validation remain open.
+CashAxis is an institutional support platform. The confirmed audiences are cash managers, platform teams, and validators. The White Paper requires graduate-level mathematical rigor, the Business Guide focuses on business interpretation, and the User Guide gives step-by-step instructions. Model owner starts T01 with the captured synthetic LP run at f604978a8e4e7f20f9c85b1d5af76f0ea330c1ea. Writing and final validation remain open.
 
 [Handoff](specs/0008-model-documentation/handoff.md) · [Tasks](specs/0008-model-documentation/tasks.md) · [Roadmap](specs/0008-model-documentation/roadmap.md)
 
@@ -36,4 +36,4 @@ The confirmed audiences are cash managers, platform teams, and validators. The W
 - [0006 · Multi-objective optimization and efficient frontier](specs/0006-efficient-frontier/spec.md) · [Handoff](specs/0006-efficient-frontier/handoff.md)
 - [0007 · Sensitivity, shadow prices and explainability](specs/0007-sensitivity/spec.md) · [Handoff](specs/0007-sensitivity/handoff.md)
 
-Source fingerprint `809f89f52783fa5c` · See [commit history](https://github.com/thatquantguy44/CashAxis/commits/main/HANDOFF.md) for changes.
+Source fingerprint `5729835ea4be885c` · See [commit history](https://github.com/thatquantguy44/CashAxis/commits/main/HANDOFF.md) for changes.

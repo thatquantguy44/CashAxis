@@ -4,7 +4,7 @@
 
 ## Delivery state
 
-Scope and baseline capture available. Write for cash managers, platform teams, and validators. Full documents remain planned.
+Present CashAxis as an institutional support platform. Write for cash managers, platform teams, and validators. Full documents remain planned.
 
 ## Work breakdown
 
