@@ -4,7 +4,7 @@
 
 ## Current state and next action
 
-M4 has passed browser QA, export replay and offline verification. T10 is ready for review. The reviewer should check the candidate revision against all ten criteria and record a disposition.
+M4 is complete for synthetic research evaluation. Codex reviewed AC01–AC10 on December 15, 2026 against [candidate c461340](https://github.com/thatquantguy44/CashAxis/commit/c461340ef4a6abe9ed3cb954e0a5f1d17823f490). See the [T10 decision](evidence/T10.md). The research lead can review the evidence before expanding the evaluation to other environments or data. No human approval or production release is recorded.
 
 ## Environment and ownership
 
@@ -62,7 +62,7 @@ For a history gap, remove F2 on January 1. The January 2 snapshot remains usable
 | [T07](evidence/T07.md) | Import retention, infeasibility, attribution and historical views passed including the missing constituent case. |
 | [T08](evidence/T08.md) | 18 downloads matched. Six solver replays reproduced the objectives exactly. |
 | [T09](evidence/T09.md) | The recursive build reproduced the artifact. All three modes solved without external requests. |
-| T10 | Technical acceptance review pending. |
+| [T10](evidence/T10.md) | All ten criteria passed in the candidate rerun with 27 Node tests and three concurrent browser checks. No outstanding technical exceptions on the tested configuration. |
 
 The history view applies fixed target weights. The input date is trusted and cannot establish publication provenance. Small weights can round to zero. The engine has no execution interface. The JSON export includes the underlying data through the selected date.
 

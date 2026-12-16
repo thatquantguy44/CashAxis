@@ -4,7 +4,7 @@
 
 ## Delivery state
 
-The baseline is implemented at `6efe306`. Checked items have code or test evidence. Unchecked items require recorded results before research acceptance. Roles indicate responsibility, not assigned individuals. Dependencies refer to tasks in this file.
+All ten tasks have evidence. [T10](evidence/T10.md) records the December 15, 2026 technical decision for synthetic research evaluation at `c461340`. Roles indicate responsibility, not assigned individuals. Dependencies refer to tasks in this file.
 
 ## Work breakdown
 
@@ -28,7 +28,7 @@ The baseline is implemented at `6efe306`. Checked items have code or test eviden
 - [x] T07 [P1] · QA analyst · After T05 · Run AC01, AC07 and AC08 with the example CSV and two-fund fixture. Record date, configuration, expected and observed weights, benchmark, rejected import state and disabled exports in handoff. Include a missing historical constituent.
 - [x] T08 [P1] · Model validator · After T06 · Run AC09 in LP, MIP and QP. Parse CSV and JSON, reconcile weights to 1e−6, compare HTML dollars to nearest dollar and reproduce objectives from exported inputs. Check a fund name with commas and HTML characters. Store synthetic evidence only.
 - [x] T09 [P1] · Release engineer · After T06 · Complete AC10 from a recursive clone with the network disconnected after installation. Record browser version, artifact hash, all three outcomes and network log finding.
-- [ ] T10 [P1] · Research lead · After T07–T09 · Review AC01–AC10 evidence and unresolved exceptions. Record disposition, reviewer, date and exact candidate commit in handoff. If a check fails, reopen the responsible task and repeat dependent checks.
+- [x] T10 [P1] · Research lead · After T07–T09 · Review AC01–AC10 evidence and unresolved exceptions. Record disposition, reviewer, date and exact candidate commit in handoff. If a check fails, reopen the responsible task and repeat dependent checks.
 
 ## Acceptance traceability
 
