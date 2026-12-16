@@ -4,7 +4,7 @@
 
 ## Current state and next action
 
-{{Record baseline revision, milestone, next task T01 and blocker or decision.}}
+{{Record the verified revision, owner, milestone, next task T01, blockers and decisions. This section appears in the master handoff.}}
 
 ## Environment and ownership
 

@@ -2,6 +2,13 @@
 
 CashAxis allocates across money market funds. Keep the optimizer usable from Node independently of the React terminal. The browser app must support offline use and keep imported observations local.
 
+## Start and finish every session
+
+1. Read [HANDOFF.md](HANDOFF.md) first. Check the branch and working tree. Run `npm run handoff:check` before relying on the queue. If it is stale, reconcile the source records and preserve other contributors' edits. Follow the user's current request first, then the highest unblocked priority.
+2. Open the linked spec, tasks and handoff before changing work. On a fresh writable clone run `npm run hooks:install` once. Preserve any existing hook chain. Hosted editors and API commits must use the explicit sync command.
+3. When priorities, ownership, evidence or blockers change, update the affected spec's tasks.md and handoff.md in the same change. Use [P0] through [P3] after task IDs. Mark dependencies with [blocked] and state who can unblock them. Close tasks only with evidence. Keep the current-state section concise with the next action, owner and decision needed. Review blocked dependents when closing a task.
+4. Before handoff, run `npm run handoff:sync`, inspect the diff, include HANDOFF.md with the source records, then run `npm run handoff:check` and `npm test`. When committing only part of a change, stage the intended source records and let the hook generate the matching master. Never edit the generated master by hand. Do not put private observations, credentials or sensitive details in the queue.
+
 ## Pinned engineering resources
 
 Use the Git submodule commits recorded by this checkout. From the repository root, run `git submodule update --init --recursive` if the directories are empty. Run `npm run verify:pins` to check the local revisions. Do not follow the latest upstream branch during normal setup.

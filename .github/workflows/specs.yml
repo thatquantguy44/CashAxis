@@ -17,4 +17,5 @@ jobs:
         with:
           node-version: 24
       - run: npm run spec:check
-      - run: node --test scripts/specs.test.mjs
+      - run: npm run handoff:check
+      - run: node --test scripts/specs.test.mjs scripts/handoff.test.mjs

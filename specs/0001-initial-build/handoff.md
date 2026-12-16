@@ -4,7 +4,7 @@
 
 ## Current state and next action
 
-The research implementation is on [main at 6efe306](https://github.com/thatquantguy44/CashAxis/tree/6efe30665b66234a2e8c937431565246dde17f3a). M1–M3 are implemented. M4 is open. Start T07 with the two-fund case below. T08 and T09 can run alongside it. No production use or analyst acceptance has been recorded.
+The research implementation is on [main at 6efe306](https://github.com/thatquantguy44/CashAxis/tree/6efe30665b66234a2e8c937431565246dde17f3a). M1–M3 are implemented. M4 is open. Start T07 with the [two-fund fixture](handoff.md#reproduction-and-verification). T08 and T09 can run alongside it. No production use or analyst acceptance has been recorded.
 
 ## Environment and ownership
 

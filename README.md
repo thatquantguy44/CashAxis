@@ -2,6 +2,10 @@
 
 A React terminal for snapshot and rolling fund allocation with HiGHS LP, MIP and convex QP. The model in engine.mjs also runs independently in Node.
 
+## Current work
+
+Read the [master handoff](HANDOFF.md) for ranked priorities, blockers and active spec context. Install the local hook once per clone with `npm run hooks:install`. See [handoff maintenance](specs/README.md#master-handoff) for manual updates and custom hooks.
+
 ## Setup
 
 Use Node 24 and Git. For a new checkout run
@@ -9,6 +13,7 @@ Use Node 24 and Git. For a new checkout run
 ```sh
 git clone --recurse-submodules https://github.com/thatquantguy44/CashAxis.git
 cd CashAxis
+npm run hooks:install
 npm run verify:pins
 npm ci
 npm test
@@ -39,4 +44,4 @@ The historical mix uses fixed selected weights. No realized return simulation, t
 
 ## Specifications
 
-Start with the [specification standard](specs/README.md). The initial build has a [specification](specs/0001-initial-build/spec.md), [tasks](specs/0001-initial-build/tasks.md), [roadmap](specs/0001-initial-build/roadmap.md) and [handoff](specs/0001-initial-build/handoff.md). Generate a new package with `npm run spec:new -- 0002-example-change "Example change"`. Replace the prompts, then run `npm run spec:check`.
+Start with the [specification standard](specs/README.md). The initial build has a [specification](specs/0001-initial-build/spec.md), [tasks](specs/0001-initial-build/tasks.md), [roadmap](specs/0001-initial-build/roadmap.md) and [handoff](specs/0001-initial-build/handoff.md). Generate a new package with `npm run spec:new -- 0003-example-change "Example change"`. Replace the prompts, then run `npm run spec:check`.

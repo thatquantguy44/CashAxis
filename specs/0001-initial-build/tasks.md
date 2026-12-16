@@ -25,10 +25,10 @@ The baseline is implemented at `6efe306`. Checked items have code or test eviden
 
 ### M4 · Research acceptance
 
-- [ ] T07 · QA analyst · After T05 · Run AC01, AC07 and AC08 with the example CSV and two-fund fixture. Record date, configuration, expected and observed weights, benchmark, rejected import state and disabled exports in handoff. Include a missing historical constituent.
-- [ ] T08 · Model validator · After T06 · Run AC09 in LP, MIP and QP. Parse CSV and JSON, reconcile weights to 1e−6, compare HTML dollars to nearest dollar and reproduce objectives from exported inputs. Check a fund name with commas and HTML characters. Store synthetic evidence only.
-- [ ] T09 · Release engineer · After T06 · Complete AC10 from a recursive clone with the network disconnected after installation. Record browser version, artifact hash, all three outcomes and network log finding.
-- [ ] T10 · Research lead · After T07–T09 · Review AC01–AC10 evidence and unresolved exceptions. Record disposition, reviewer, date and exact candidate commit in handoff. If a check fails, reopen the responsible task and repeat dependent checks.
+- [ ] T07 [P1] · QA analyst · After T05 · Run AC01, AC07 and AC08 with the example CSV and two-fund fixture. Record date, configuration, expected and observed weights, benchmark, rejected import state and disabled exports in handoff. Include a missing historical constituent.
+- [ ] T08 [P1] · Model validator · After T06 · Run AC09 in LP, MIP and QP. Parse CSV and JSON, reconcile weights to 1e−6, compare HTML dollars to nearest dollar and reproduce objectives from exported inputs. Check a fund name with commas and HTML characters. Store synthetic evidence only.
+- [ ] T09 [P1] · Release engineer · After T06 · Complete AC10 from a recursive clone with the network disconnected after installation. Record browser version, artifact hash, all three outcomes and network log finding.
+- [ ] T10 [P1] [blocked] · Research lead · After T07–T09 · Review AC01–AC10 evidence and unresolved exceptions. Record disposition, reviewer, date and exact candidate commit in handoff. If a check fails, reopen the responsible task and repeat dependent checks.
 
 ## Acceptance traceability
 

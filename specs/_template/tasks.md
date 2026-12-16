@@ -10,7 +10,7 @@
 
 ### M1 · {{Milestone}}
 
-- [ ] T01 · {{Owner, dependencies, action, deliverable and evidence}} · AC01
+- [ ] T01 [P2] · {{Owner, dependencies, action, deliverable and evidence}} · AC01
 
 ## Acceptance traceability
 
