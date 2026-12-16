@@ -1,3 +1,5 @@
+import { mandates } from "./mandates.mjs";
+import { turnover } from "./turnover.mjs";
 export const names = {
   yield: "7-day net yield %",
   daily: "Daily liquidity %",
@@ -243,6 +245,9 @@ export function solve(h, data, c) {
     Math.min(rows.length, mip ? c.count : Infinity) * c.cap >= 100 - 1e-9,
     "Infeasible • increase the fund cap or number of holdings.",
   );
+  const mandateModel = mandates(rows, c);
+  const tradeModel = turnover(rows, c);
+  const extensions = [mandateModel, tradeModel];
   const linear = (fn) =>
     rows
       .map((r, i) => {
@@ -260,6 +265,7 @@ export function solve(h, data, c) {
     "Minimize",
     " obj: " +
       linear((r) => -r.score) +
+      extensions.flatMap((m) => m.cost).join(" ") +
       (qp
         ? " + [ " +
           rows.map((_, i) => 2 * c.penalty + " x" + i + " ^ 2").join(" + ") +
@@ -272,6 +278,7 @@ export function solve(h, data, c) {
         " " + k + ": " + linear((r) => r.stats[k]) + " " + op + " " + c[k],
     ),
   ];
+  lines.push(...extensions.flatMap((m) => m.constraints));
   if (mip) {
     lines.push(" count: " + binary.join(" + ") + " <= " + c.count);
     binary.forEach((y, i) =>
@@ -283,6 +290,7 @@ export function solve(h, data, c) {
   }
   lines.push(
     "Bounds",
+    ...extensions.flatMap((m) => m.bounds),
     ...rows.map((_, i) => " 0 <= x" + i + " <= " + c.cap / 100),
   );
   if (mip) lines.push("Binary", ...binary);
@@ -295,7 +303,18 @@ export function solve(h, data, c) {
     check(
       status === 7,
       status === 8
-        ? "Infeasible • relax liquidity, WAM or holding limits."
+        ? "Infeasible • check liquidity, WAM and holding limits." +
+            (c.rules?.some((rule) => !rule.soft)
+              ? " Check hard mandates: " +
+                c.rules
+                  .filter((rule) => !rule.soft)
+                  .map((rule) => rule.name)
+                  .join(", ") +
+                "."
+              : "") +
+            (c.rebalance
+              ? " Check directed sales, locked holdings, turnover and permitted repurchases."
+              : "")
         : "No optimal solution • HiGHS status " + status,
     );
     const vals = model.getSolution().colValue;
@@ -309,7 +328,7 @@ export function solve(h, data, c) {
           (!mip || w <= eps || w >= c.floor / 100 - eps),
         "Allocation check failed.",
       );
-      r.weight = w < 1e-9 ? 0 : w;
+      r.weight = w < (c.rebalance ? 0 : 1e-9) ? 0 : w;
       r.dollars = r.weight * c.amount;
     });
     const dot = (fn) => sum(rows.map((r) => r.weight * fn(r)));
@@ -353,9 +372,15 @@ export function solve(h, data, c) {
       checks.every((t) => t.slack >= -eps),
       "Limit check failed.",
     );
+    const mandateResult = mandateModel.evaluate();
+    const rebalance = tradeModel.evaluate();
     const composite = dot((r) => r.score),
       hhi = dot((r) => r.weight),
-      objective = composite - (qp ? c.penalty * hhi : 0);
+      objective =
+        composite -
+        (qp ? c.penalty * hhi : 0) -
+        mandateResult.penalty -
+        (rebalance?.penalty ?? 0);
     check(
       Math.abs(objective + model.getObjectiveValue()) <
         eps * (1 + Math.abs(objective)),
@@ -366,6 +391,8 @@ export function solve(h, data, c) {
       status: "Optimal",
       solver: "HiGHS",
       config: c,
+      mandates: mandateResult,
+      rebalance,
       count,
       metrics,
       checks,

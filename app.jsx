@@ -1,3 +1,5 @@
+import MandatePanel from "./MandatePanel.jsx";
+import TradePanel from "./TradePanel.jsx";
 import React, { useState as state, useMemo } from "react";
 import { createRoot } from "react-dom/client";
 import Papa from "papaparse";
@@ -13,7 +15,7 @@ import {
 } from "./engine.mjs";
 const highs = require("highs");
 const sample = demo(),
-  fixed = (v, n = 2) => v.toFixed(n),
+  fixed = (v, n = 2) => v.toFixed(n).replace(/^-0(?=\.0+$)/, "0"),
   pct = (v) => fixed(v) + "%",
   money = (v) =>
     v.toLocaleString("en-US", {
@@ -83,7 +85,15 @@ function Panel({ c, set, keys }) {
             </button>
           ))}
         </div>
-        {input("amount", "Capital · USD")}
+        {c.rebalance ? (
+          <p>
+            Target capital · {money(c.amount)}
+            <br />
+            Edit positions and cash flow in Trading.
+          </p>
+        ) : (
+          input("amount", "Capital · USD")
+        )}
         {c.mode === "QP" && (
           <>
             {input("penalty", "Concentration penalty λ")}
@@ -181,9 +191,17 @@ function Panel({ c, set, keys }) {
       </div>
       <button
         className="reset"
-        onClick={() => set({ ...initial, date: c.date })}
+        onClick={() =>
+          set({
+            ...initial,
+            date: c.date,
+            rules: c.rules,
+            rebalance: c.rebalance,
+            amount: c.rebalance ? c.amount : initial.amount,
+          })
+        }
       >
-        Reset model
+        Reset factors and limits
       </button>
     </aside>
   );
@@ -547,6 +565,7 @@ function report(r, data, source, kind) {
       ),
       "application/json",
     );
+  const legs = new Map(r.rebalance?.details.map((x) => [x.fund, x]) || []);
   if (kind === "CSV")
     return save(
       base + ".csv",
@@ -557,6 +576,13 @@ function report(r, data, source, kind) {
           target_fraction: t.weight,
           target_usd: t.dollars,
           composite: t.score,
+          ...(legs.has(t.fund)
+            ? Object.fromEntries(
+                Object.entries(legs.get(t.fund))
+                  .filter(([k]) => k !== "fund")
+                  .map(([k, v]) => ["trade_" + k, v]),
+              )
+            : {}),
           ...Object.fromEntries(
             Object.entries(t.stats).map(([k, v]) => ["stat_" + k, v]),
           ),
@@ -649,6 +675,69 @@ function report(r, data, source, kind) {
           f.weight,
         ]),
       ) +
+      (r.mandates.details.length
+        ? table(
+            "Mandates",
+            [
+              "Name",
+              "Type",
+              "Target",
+              "Actual",
+              "Slack",
+              "Shortfall / excess",
+              "Penalty",
+            ],
+            r.mandates.details.map((d) => [
+              d.name,
+              d.soft ? "Soft" : "Hard",
+              d.op + " " + d.limit,
+              fixed(d.actual, 6),
+              fixed(d.slack, 6),
+              fixed(d.violation, 6),
+              fixed(d.penalty, 6),
+            ]),
+          )
+        : "") +
+      (r.rebalance
+        ? "<p>Holdings as of " +
+          esc(c.rebalance.date) +
+          " · Cash flow USD " +
+          fixed(r.rebalance.flowUsd, 2) +
+          " · Turnover " +
+          pct(r.rebalance.turnoverPct) +
+          " · Estimated external cost USD " +
+          fixed(r.rebalance.costUsd, 2) +
+          " · Trade penalty " +
+          fixed(r.rebalance.penalty, 6) +
+          "</p>" +
+          table(
+            "Indicative trades",
+            [
+              "Fund",
+              "NAV",
+              "Start USD",
+              "Directed USD",
+              "Sell USD",
+              "Sell shares",
+              "Buy USD",
+              "Buy shares",
+              "Target shares",
+              "Cost USD",
+            ],
+            r.rebalance.details.map((d) => [
+              d.fund,
+              d.nav,
+              fixed(d.currentUsd, 2),
+              fixed(d.forcedUsd, 2),
+              fixed(d.soldUsd, 2),
+              fixed(d.soldShares, 6),
+              fixed(d.boughtUsd, 2),
+              fixed(d.boughtShares, 6),
+              fixed(d.targetShares, 6),
+              fixed(d.costUsd, 2),
+            ]),
+          )
+        : "") +
       "<p>Weights are relative. Equal weight is an unconstrained reference. Snapshot measures are weighted averages. Fund liquidity does not guarantee redemption availability.</p>",
     "text/html",
   );
@@ -745,7 +834,21 @@ function App({ h }) {
           title="As of"
           value={c.date}
           options={[...data.dates].reverse()}
-          onChange={(date) => C({ ...c, date })}
+          onChange={(date) => {
+            if (
+              c.rebalance &&
+              !window.confirm(
+                "Changing the date clears current holdings and sale instructions. Continue?",
+              )
+            )
+              return;
+            C({
+              ...c,
+              date,
+              rebalance: null,
+              amount: c.rebalance ? initial.amount : c.amount,
+            });
+          }}
         />
         <span className="sub">
           {data.at.get(c.date).size} funds · {data.dates.indexOf(c.date) + 1}{" "}
@@ -762,10 +865,16 @@ function App({ h }) {
           </button>
         ))}
       </nav>
-      <main>
+      <main className={tab === 4 ? "trade-layout" : ""}>
         <article>
           <div className="tabs">
-            {["Allocation", "Attribution", "Diagnostics"].map((t, i) => (
+            {[
+              "Allocation",
+              "Attribution",
+              "Diagnostics",
+              "Mandates",
+              "Trading",
+            ].map((t, i) => (
               <button
                 key={t}
                 className={tab === i ? "active" : ""}
@@ -779,11 +888,35 @@ function App({ h }) {
               ● {r ? "Optimal" : "No solution"} · {c.mode}
             </span>
           </div>
-          {r ? (
-            <Results key={source} {...{ r, data, tab }} />
-          ) : (
-            <section className="error">{error}</section>
+          {!r && (
+            <section className="error" role="alert">
+              {error}
+            </section>
           )}
+          {r && (c.rules?.length || r.rebalance) ? (
+            <section className="costline">
+              Score {fixed(r.composite, 6)} · Mandate penalty{" "}
+              {fixed(r.mandates.penalty, 6)} · Trade penalty{" "}
+              {fixed(r.rebalance?.penalty || 0, 6)} · Concentration penalty{" "}
+              {fixed(c.mode === "QP" ? c.penalty * r.hhi : 0, 6)} ·{" "}
+              <b className="gold">Net objective {fixed(r.objective, 6)}</b>
+              {r.rebalance && (
+                <>
+                  {" "}
+                  · Sell {money(r.rebalance.sellUsd)} · Buy{" "}
+                  {money(r.rebalance.buyUsd)} · Cost{" "}
+                  {money(r.rebalance.costUsd)}
+                </>
+              )}
+            </section>
+          ) : null}
+          {tab === 3 ? (
+            <MandatePanel c={c} set={C} data={data} r={r} />
+          ) : tab === 4 ? (
+            <TradePanel key={c.date} c={c} set={C} data={data} r={r} />
+          ) : r ? (
+            <Results key={source} {...{ r, data, tab }} />
+          ) : null}
         </article>
         <Panel c={c} set={C} keys={data.keys} />
       </main>

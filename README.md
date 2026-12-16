@@ -30,6 +30,24 @@ For an existing clone run `git submodule update --init --recursive`. See [AGENTS
 2. Choose the observation date. For yield alone remove the other factors. For stability add yield again, choose Volatility, lower, and a trailing count. For raw values click Z-score. Adjust relative weights and limits. Inspect attribution and diagnostics before using any export.
 3. HTML captures the allocation decision. CSV weights are fractions. JSON includes the config, full history through the cutoff, transformations, objective, constraints and solver input. Protect exports like their underlying inputs.
 
+## Trading and mandates
+
+Open **Trading** to enter USD positions or fractional shares, use the current solution as a starting book, or import a holdings CSV. Use the exact fund IDs in the selected universe. A template is available in the tab. Choose one header, either `date,fund,shares,nav` or `date,fund,amount,nav`. All rows share a single date no later than the selected decision date. Amounts are USD. One dollar is the illustrative NAV for new and omitted positions. Enter the correct NAV before entering shares. Editing NAV preserves USD value and changes the implied shares.
+
+| Decision | Controls |
+| --- | --- |
+| Sell an exact amount | In the fund row select USD, Shares, % held or All. Leave Only sell specified amounts enabled and Allow buybacks off. Multiple rows can have instructions. |
+| Raise cash | Select Withdraw planned sales to set net flow to the current negative sale total. This is a one-time setting. Refresh it after changing quantities. For a custom withdrawal enter negative net flow directly. |
+| Withdraw across all positions | Set a pro rata USD amount or percentage and click Apply across holdings. This replaces row instructions, locks the remaining holdings and sets the withdrawal. |
+| Allocate the proceeds | Select Reinvest proceeds for zero flow. Uncheck Only sell specified amounts to let the optimizer make additional sales. Enable Allow buybacks to permit purchases in directed names. |
+| Rebuild the whole portfolio | Select Sell all & reinvest. This suspends row instructions, resets flow to zero and allows every eligible fund to be repurchased. Keep the turnover ceiling at least 100% for a full zero-flow reset. |
+
+For example, 10.25 shares at a $2 NAV generate $20.50 gross proceeds. With zero flow this amount is available to invest. A $20.50 withdrawal reduces target capital by the same amount. Target capital must remain positive. The optimizer produces indicative trades only. Execution costs are paid outside the portfolio. Review gross buys, sells, costs and ending shares in Projected trades or download Trade CSV. JSON includes the full holdings and trade assumptions. Keep it private.
+
+Open **Mandates** to add a named hard limit or a soft limit with a score penalty. Select a portfolio metric or group exposure. Expand Scope to choose funds and optionally filter by snapshot data. A selected metric uses the group's contribution to the full portfolio. To cap combined holdings in two names at 20%, select Group exposure %, set the comparison to ≤ and the limit to 20, then select both names. An empty name list includes all funds. The penalty for breaching a soft 20% limit by five percentage points at 0.01 is 0.05 score units.
+
+The net objective subtracts any concentration, mandate and trade penalties from the composite. Turnover is the smaller of gross buys and gross sales divided by target capital. A cash flow alone uses zero turnover. A full liquidation followed by immediate repurchase counts both legs in fees. See [Spec 0003](specs/0003-constraint-engine/spec.md) and [Spec 0004](specs/0004-portfolio-turnover/spec.md).
+
 ## Data contract
 
 One row per date and fund. Date means available for use by that day's decision cutoff, YYYY-MM-DD. Fund is a stable share-class identifier. Required numeric fields are yield (net seven-day yield in percentage points), daily and weekly (liquid assets in percentage points), and wam (weighted average maturity in days). Optional fields include expense (percentage points), wal (days), aum (USD billions), flow (percent) and custom numeric metrics. Headers use letters, digits and underscores starting with a letter. Use decimals without percent signs or grouping. Example 0.12 means 12 bp for expense. All cells required. Use point-in-time vintages and a consistent calendar. A fund absent on the as-of date is outside the universe. Missing observations inside required windows stop the solve. A date missing across all funds is not counted.
@@ -40,11 +58,11 @@ Compute each feature over the last N panel dates ending at the cutoff. Change is
 
 Maximize score dot weights over nonnegative fully invested allocations with a per-fund cap, weighted liquidity floors and a weighted maturity ceiling. Constraints always use snapshots. MIP links each position to a binary selection bounded by minimum and cap, and limits count. QP subtracts lambda times sum of squares, a concentration penalty, independent of return covariance. No MIQP. The displayed LP file uses equivalent minimization. Only optimal status passes, followed by budget, bounds, mandate and objective checks. Solver time limit is 8 seconds. Small portfolios are intended as solves are synchronous.
 
-The historical mix uses fixed selected weights. No realized return simulation, transaction costs, eligibility or redemption modeling, or regulatory determination. Equal weight is unconstrained. Dollar targets are indicative and displayed rounded. Input values and limits are illustrative.
+The historical mix uses fixed selected weights. No realized return simulation, automatic eligibility or redemption modeling, or regulatory determination. Equal weight is unconstrained. Dollar targets are indicative and displayed rounded. Input values and limits are illustrative.
 
 ## Specifications
 
-Start with the [specification standard](specs/README.md). The initial build has a [specification](specs/0001-initial-build/spec.md), [tasks](specs/0001-initial-build/tasks.md), [roadmap](specs/0001-initial-build/roadmap.md) and [handoff](specs/0001-initial-build/handoff.md). Generate a new package with `npm run spec:new -- 0003-example-change "Example change"`. Replace the prompts, then run `npm run spec:check`.
+Start with the [specification standard](specs/README.md). The initial build has a [specification](specs/0001-initial-build/spec.md), [tasks](specs/0001-initial-build/tasks.md), [roadmap](specs/0001-initial-build/roadmap.md) and [handoff](specs/0001-initial-build/handoff.md). Generate a new package with `npm run spec:new -- 0005-example-change "Example change"`. Replace the prompts, then run `npm run spec:check`.
 
 ## Spec 0001 browser acceptance
 
@@ -62,3 +80,5 @@ npm run qa:spec0001
 ```
 
 For an existing Chromium installation, point CHROMIUM_PATH at its executable instead. The browser contexts run offline. See [T09](specs/0001-initial-build/evidence/T09.md) for the additional Linux network isolation used in the release check.
+
+Run `npm run qa:portfolio` with the same environment for all four concurrent browser checks including the combined Trading and Mandates workflow.
